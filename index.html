@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#c6ff3d" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
@@ -611,6 +611,23 @@
           font-size: 15px;
           margin-top: 4px;
         }
+        /* "a month ago you wrote…" — quiet on purpose. It lands at the moment
+           of honesty; it should not shout over today's answer. */
+        .echo {
+          margin-top: 8px;
+          border-left: 2.5px dashed var(--soft);
+          padding-left: 10px;
+        }
+        .echo div {
+          color: var(--mute);
+          font-size: 13.5px;
+          line-height: 1.45;
+          margin-top: 3px;
+        }
+        .echo span {
+          font-weight: 700;
+          color: var(--blue);
+        }
         .dirs {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -996,6 +1013,95 @@
         <h3>badges</h3>
         <div class="ach" id="achs"></div>
       </section>
+      <style>
+        /* Question threads: six fixed questions, every answer you ever gave them. */
+        .thr {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          width: 100%;
+          text-align: left;
+          min-height: 52px;
+          padding: 8px 12px;
+          margin-top: 8px;
+          border: 2.5px solid var(--line);
+          border-radius: 16px;
+          background: var(--card);
+          box-shadow: 3px 3px 0 var(--line);
+          color: inherit;
+          font: inherit;
+          font-weight: 500;
+          cursor: pointer;
+        }
+        .thr .t {
+          font-family: Unbounded;
+          font-weight: 900;
+          font-size: 12px;
+          background: var(--soft);
+          border: 2px solid var(--line);
+          border-radius: 99px;
+          padding: 2px 8px;
+        }
+        .thr .n {
+          font-family: Unbounded;
+          font-weight: 900;
+          font-size: 14px;
+          color: var(--pink);
+        }
+        .thr.off {
+          opacity: 0.55;
+          box-shadow: none;
+          cursor: default;
+        }
+        .thrlist {
+          max-height: 52vh;
+          overflow: auto;
+          margin-top: 4px;
+        }
+        .thi {
+          border-top: 2px dashed var(--soft);
+          padding: 10px 0;
+        }
+        .thi b {
+          font-size: 13px;
+          color: var(--mute);
+        }
+        .thi p {
+          margin: 4px 0 0;
+          white-space: pre-wrap;
+        }
+        /* The dig: all 20 excavation answers, read-only. */
+        .digbody {
+          max-height: 60vh;
+          overflow: auto;
+          margin-top: 8px;
+        }
+        .digh {
+          font-family: Unbounded;
+          font-size: 13px;
+          margin: 14px 0 2px;
+          color: var(--mute);
+          text-transform: lowercase;
+        }
+        .dig {
+          border-top: 2px dashed var(--soft);
+          padding: 10px 0;
+        }
+        .dig b {
+          font-weight: 700;
+        }
+        .dig p {
+          margin: 4px 0 0;
+          white-space: pre-wrap;
+          color: var(--mute);
+        }
+        .chip.on {
+          background: var(--lime);
+          color: var(--on);
+        }
+      </style>
+      <section class="card" id="threadsCard"></section>
+      <section class="card" id="digCard"></section>
       <section class="card">
         <h3>alive / dead log</h3>
         <div id="journal" style="margin-top: 6px"></div>
@@ -1012,7 +1118,8 @@
         </div>
         <p class="lbl" id="syncL" style="margin: 12px 0 10px"></p>
         <div class="row">
-          <button id="expBtn">export backup</button
+          <button id="expMd">export my writing (.md)</button
+          ><button id="expBtn">export backup</button
           ><label
             style="
               display: inline-grid;
@@ -1203,6 +1310,27 @@
         margin-bottom: 8px;
         text-wrap: balance;
       }
+      /* Excavation redo: what you wrote then, what you wrote now, your call. */
+      .diff {
+        border: 2.5px solid var(--line);
+        border-radius: 16px;
+        padding: 10px 12px;
+        margin-top: 10px;
+        background: var(--soft);
+      }
+      .diff h4 {
+        margin: 0;
+        font-family: Unbounded;
+        font-size: 13px;
+      }
+      .diff p {
+        margin: 6px 0 0;
+        white-space: pre-wrap;
+        font-size: 15px;
+      }
+      .diff .was {
+        color: var(--mute);
+      }
       .sheet .f {
         margin-top: 12px;
       }
@@ -1377,6 +1505,6 @@
     <div id="toasts"></div>
     <div class="conf" id="conf"></div>
 
-    <script src="app.js"></script>
+    <script type="module" src="src/main.js"></script>
   </body>
 </html>

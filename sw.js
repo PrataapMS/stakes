@@ -1,5 +1,40 @@
-const C = "stakes-v2";
-const A = ["./", "index.html", "app.js", "manifest.webmanifest", "icon.svg"];
+// Cache-first app shell, refreshed in the background.
+// Invariant 8: bump C whenever a shipped file changes, or installed phones keep
+// serving the old shell until their next background refresh.
+const C = "stakes-v3";
+const A = [
+  "./",
+  "index.html",
+  "manifest.webmanifest",
+  "icon.svg",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "src/main.js",
+  "src/events.js",
+  "src/state.js",
+  "src/rules.js",
+  "src/data.js",
+  "src/dates.js",
+  "src/util.js",
+  "src/caps.js",
+  "src/svg.js",
+  "src/juice.js",
+  "src/pet.js",
+  "src/boss.js",
+  "src/loot.js",
+  "src/letter.js",
+  "src/story.js",
+  "src/flows.js",
+  "src/excavation.js",
+  "src/threads.js",
+  "src/backup.js",
+  "src/render/index.js",
+  "src/render/today.js",
+  "src/render/game.js",
+  "src/render/log.js",
+  "src/render/ideas.js",
+];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(A)));
   self.skipWaiting();
