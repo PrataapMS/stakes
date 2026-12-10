@@ -1,0 +1,18 @@
+{
+  "name": "stakes",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Stakes: a gamified life-reset PWA (anti-vision, vision, one-month boss, daily quests, pet, streaks, loot).",
+  "scripts": {
+    "dev": "serve -l 5173 .",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "format": "prettier --write \"**/*.{js,html,css,json,md}\" --print-width 100",
+    "check": "node --check app.js && node --check sw.js && prettier --check \"**/*.{js,html}\" --print-width 100"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.48.2",
+    "prettier": "3.3.3",
+    "serve": "14.2.4"
+  }
+}

@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Stakes</title>
+    <meta
+      name="claude:search"
+      content="Stakes is a playful life-reset game with a companion blob pet whose mood follows your day. You beat a one-month boss, clear daily quests and side quests, answer reality checks, close each day with a vibe check, and earn aura, streaks, chests and collectible stickers. It has a bright sticker-style, neo-brutalist look with chunky borders and hard shadows, a weekly Wrapped-style story recap, and a sealed letter to your future self."
+    />
+    <meta name="theme-color" content="#c6ff3d" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE: your funniest friend who also believes in you — lowercase, warm, a little unhinged, never mean.
+   IDEA: a sticker-covered phone case for your life: chunky stickers, a pet that lives in it, a boss to beat.
+   PICTURE: the blob pet in its speech-bubble card leads Today; the boss monster with its draining HP sits under it.
+   COLOUR and TYPE: lilac ground, ink outlines, lime / hot pink / electric blue / sun yellow stickers; Unbounded 900 + DM Sans.
+   LAYOUT: one phone column, sticky HUD, bottom tab bar, every card a sticker with a hard offset shadow. */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#efe9ff, #121018);
+        --ink: light-dark(#141217, #f4f1ff);
+        --mute: light-dark(#5e5870, #a9a2bf);
+        --card: light-dark(#ffffff, #1d1a26);
+        --line: light-dark(#141217, #f4f1ff);
+        --soft: light-dark(#f4f0ff, #272236);
+        --lime: #c6ff3d;
+        --pink: #ff4fa3;
+        --blue: #4d7cff;
+        --sun: #ffd23f;
+        --orange: #ff7a2f;
+        --mint: #3ddc97;
+        --on: #141217;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 "DM Sans",
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+        background-image: radial-gradient(
+          circle at 1px 1px,
+          light-dark(#d9cffb, #221d30) 1.2px,
+          transparent 0
+        );
+        background-size: 22px 22px;
+      }
+      h1,
+      h2,
+      h3,
+      .num,
+      .u {
+        font-family: Unbounded, system-ui, sans-serif;
+        margin: 0;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 2.5px solid var(--line);
+        border-radius: 14px;
+        min-height: 44px;
+        padding: 0 16px;
+        background: var(--card);
+        font-weight: 700;
+        box-shadow: 3px 3px 0 var(--line);
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+      }
+      button:active {
+        transform: translate(3px, 3px);
+        box-shadow: 0 0 0 var(--line);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .b-lime {
+        background: var(--lime);
+        color: var(--on);
+      }
+      .b-pink {
+        background: var(--pink);
+        color: #fff;
+      }
+      .b-blue {
+        background: var(--blue);
+        color: #fff;
+      }
+      .b-sun {
+        background: var(--sun);
+        color: var(--on);
+      }
+      .b-flat {
+        box-shadow: none;
+        border-width: 2px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        background: var(--soft);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 12px;
+        font-size: 16px;
+      }
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+      .wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 0 14px;
+      }
+      .card {
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        border-radius: 22px;
+        padding: 16px;
+        margin: 16px 0;
+        box-shadow: 5px 5px 0 var(--line);
+      }
+      .lbl {
+        font-size: 13px;
+        color: var(--mute);
+        font-weight: 500;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .sp {
+        flex: 1;
+      }
+      .hide {
+        display: none !important;
+      }
+      .tilt {
+        transform: rotate(-1.2deg);
+      }
+      .tilt2 {
+        transform: rotate(1deg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      .hud {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg);
+        padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+        border-bottom: 2.5px solid var(--line);
+      }
+      .hud .row {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      .flame {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-family: Unbounded;
+        font-weight: 900;
+        font-size: 26px;
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        border-radius: 16px;
+        padding: 2px 10px 2px 6px;
+        box-shadow: 3px 3px 0 var(--line);
+      }
+      .flame svg {
+        width: 30px;
+        height: 30px;
+      }
+      .flame.cold {
+        filter: grayscale(1);
+        opacity: 0.7;
+      }
+      .lvl {
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .lvl b {
+        font-family: Unbounded;
+        font-size: 13px;
+      }
+      .aurabar {
+        height: 12px;
+        border-radius: 8px;
+        background: var(--soft);
+        border: 2px solid var(--line);
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .aurabar i {
+        display: block;
+        height: 100%;
+        background: repeating-linear-gradient(-45deg, var(--lime) 0 8px, #b2ef22 8px 16px);
+        width: 0;
+        transition: width 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 99px;
+        padding: 3px 9px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        min-height: 32px;
+        box-shadow: none;
+      }
+      .chip svg {
+        width: 16px;
+        height: 16px;
+      }
+      .mult {
+        background: var(--sun);
+        color: var(--on);
+      }
+    </style>
+    <header class="hud">
+      <div class="wrap">
+        <div class="row">
+          <div class="flame" id="flame" aria-label="Streak">
+            <svg viewBox="0 0 24 24">
+              <defs>
+                <linearGradient id="fg" x1="0" y1="1" x2="0" y2="0">
+                  <stop id="fg1" offset="0" stop-color="#ff7a2f" />
+                  <stop id="fg2" offset="1" stop-color="#ffd23f" />
+                </linearGradient>
+              </defs>
+              <path
+                fill="url(#fg)"
+                stroke="#141217"
+                stroke-width="1.4"
+                d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.4 2-4.5.3 1.6 1 2.5 2 3-.4-3.4.2-6.3 1-9z"
+              /></svg
+            ><span id="streakN">0</span>
+          </div>
+          <div class="sp">
+            <div class="lvl"><b id="lvlN">Lv 1</b> · <span id="lvlT">NPC</span></div>
+            <div class="aurabar"><i id="xpFill"></i></div>
+          </div>
+          <span class="chip" id="freezeChip" title="Streak freezes"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            >
+              <path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10" /></svg
+            ><span id="frzN">0</span></span
+          >
+          <span class="chip mult hide" id="multChip">2×</span>
+          <button class="chip" id="muteBtn" aria-label="Sound" style="padding: 0 8px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M4 9h4l5-4v14l-5-4H4z" />
+              <path id="snd" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <style>
+      .pet {
+        display: grid;
+        grid-template-columns: 132px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        background: var(--lime);
+        color: var(--on);
+      }
+      .pet svg {
+        width: 132px;
+        height: 132px;
+        cursor: pointer;
+        overflow: visible;
+      }
+      .bub {
+        position: relative;
+        background: #fff;
+        border: 2.5px solid #141217;
+        border-radius: 18px;
+        padding: 10px 12px;
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.35;
+      }
+      .bub::before {
+        content: "";
+        position: absolute;
+        left: -11px;
+        top: 22px;
+        border: 9px solid transparent;
+        border-right-color: #141217;
+        border-left: 0;
+      }
+      .bub::after {
+        content: "";
+        position: absolute;
+        left: -7px;
+        top: 24px;
+        border: 7px solid transparent;
+        border-right-color: #fff;
+        border-left: 0;
+      }
+      .petname {
+        font-family: Unbounded;
+        font-weight: 900;
+        font-size: 13px;
+        margin-bottom: 6px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .vibe {
+        height: 10px;
+        border-radius: 6px;
+        background: rgba(20, 18, 23, 0.15);
+        margin-top: 10px;
+        overflow: hidden;
+        border: 2px solid #141217;
+      }
+      .vibe i {
+        display: block;
+        height: 100%;
+        background: var(--pink);
+        transition: width 0.6s;
+      }
+      .bob {
+        animation: bob 2.6s ease-in-out infinite;
+        transform-origin: 50% 90%;
+      }
+      @keyframes bob {
+        50% {
+          transform: translateY(-5px) scale(1.02, 0.98);
+        }
+      }
+      .boing {
+        animation: boing 0.5s;
+      }
+      @keyframes boing {
+        30% {
+          transform: scale(1.18, 0.82);
+        }
+        60% {
+          transform: scale(0.9, 1.12);
+        }
+      }
+      .zz {
+        animation: zz 2s infinite;
+      }
+      @keyframes zz {
+        50% {
+          opacity: 0.2;
+          transform: translate(4px, -4px);
+        }
+      }
+    </style>
+    <main class="wrap" id="v-today">
+      <section class="card pet tilt" id="petCard"></section>
+      <div id="chestCard"></div>
+      <div id="letterCard"></div>
+
+      <style>
+        .boss {
+          background: var(--pink);
+          color: #fff;
+        }
+        .boss h2 {
+          font-size: 21px;
+          margin: 2px 0 8px;
+          text-wrap: balance;
+        }
+        .bosshead {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 92px;
+          gap: 10px;
+          align-items: center;
+        }
+        .bosshead svg {
+          width: 92px;
+          height: 92px;
+          overflow: visible;
+        }
+        .hp {
+          height: 18px;
+          border-radius: 10px;
+          background: #7a1047;
+          overflow: hidden;
+          border: 2.5px solid #141217;
+        }
+        .hp i {
+          display: block;
+          height: 100%;
+          background: repeating-linear-gradient(-45deg, #ffd23f 0 10px, #ffb703 10px 20px);
+          transition: width 0.9s cubic-bezier(0.2, 1.3, 0.4, 1);
+        }
+        .boss .lbl {
+          color: #ffe1f0;
+        }
+        .taunt {
+          font-style: italic;
+          font-weight: 700;
+          margin-top: 8px;
+        }
+        .shake {
+          animation: shake 0.45s;
+        }
+        @keyframes shake {
+          20% {
+            transform: translateX(-7px) rotate(-1deg);
+          }
+          40% {
+            transform: translateX(7px) rotate(1deg);
+          }
+          60% {
+            transform: translateX(-4px);
+          }
+          80% {
+            transform: translateX(3px);
+          }
+        }
+        .steps {
+          list-style: none;
+          padding: 0;
+          margin: 12px 0 0;
+        }
+        .steps li {
+          display: flex;
+          gap: 10px;
+          align-items: center;
+          padding: 8px 0;
+          border-top: 2px dashed rgba(255, 255, 255, 0.5);
+        }
+        .steps li.d span {
+          text-decoration: line-through;
+          opacity: 0.6;
+        }
+        .hit {
+          min-height: 38px;
+          padding: 0 12px;
+          background: var(--sun);
+          color: var(--on);
+          font-size: 14px;
+        }
+        .hit[disabled] {
+          background: #c23a80;
+          color: #ffd1e8;
+          box-shadow: none;
+          border-color: #7a1047;
+        }
+        .crit {
+          position: fixed;
+          z-index: 80;
+          font-family: Unbounded;
+          font-weight: 900;
+          font-size: 40px;
+          color: var(--sun);
+          -webkit-text-stroke: 2px #141217;
+          pointer-events: none;
+          animation: crit 1s forwards;
+        }
+        @keyframes crit {
+          0% {
+            transform: scale(0.3) rotate(-10deg);
+            opacity: 0;
+          }
+          25% {
+            transform: scale(1.2) rotate(4deg);
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(-60px) scale(1);
+            opacity: 0;
+          }
+        }
+        .near {
+          background: var(--sun);
+          color: var(--on);
+        }
+        .near b {
+          font-family: Unbounded;
+          font-size: 14px;
+        }
+        .q {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 10px 0;
+          border-top: 2px dashed var(--soft);
+        }
+        .q:first-of-type {
+          border-top: 0;
+        }
+        .tick {
+          flex: none;
+          width: 34px;
+          height: 34px;
+          min-height: 34px;
+          padding: 0;
+          border-radius: 10px;
+          display: grid;
+          place-items: center;
+          box-shadow: 2px 2px 0 var(--line);
+        }
+        .tick.on {
+          background: var(--mint);
+        }
+        .tick svg {
+          width: 20px;
+          height: 20px;
+        }
+        .q input {
+          border: 0;
+          background: transparent;
+          padding: 4px 0;
+          font-weight: 700;
+        }
+        .q.done input {
+          text-decoration: line-through;
+          color: var(--mute);
+        }
+        .side {
+          background: var(--blue);
+          color: #fff;
+        }
+        .side .lbl {
+          color: #dfe7ff;
+        }
+        .ping {
+          border-top: 2px dashed var(--soft);
+          padding: 12px 0;
+        }
+        .ping:first-of-type {
+          border-top: 0;
+        }
+        .ping .t {
+          font-family: Unbounded;
+          font-weight: 900;
+          font-size: 13px;
+          min-width: 54px;
+          padding: 3px 6px;
+          border-radius: 8px;
+          background: var(--soft);
+          text-align: center;
+        }
+        .ping.due .t {
+          background: var(--pink);
+          color: #fff;
+        }
+        .ping.ans .t {
+          background: var(--mint);
+          color: var(--on);
+        }
+        .ping.lock {
+          opacity: 0.45;
+        }
+        .ping .a {
+          color: var(--mute);
+          font-size: 15px;
+          margin-top: 4px;
+        }
+        .dirs {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .dirs button {
+          padding: 6px 4px;
+          font-size: 13px;
+          line-height: 1.2;
+          min-height: 60px;
+        }
+        .dirs button.on[data-d="Want"] {
+          background: var(--lime);
+          color: var(--on);
+        }
+        .dirs button.on[data-d="Drifting"] {
+          background: var(--sun);
+          color: var(--on);
+        }
+        .dirs button.on[data-d="Hate"] {
+          background: var(--pink);
+          color: #fff;
+        }
+        .moods {
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 6px;
+          margin: 6px 0 10px;
+        }
+        .moods button {
+          padding: 4px;
+          min-height: 52px;
+          display: grid;
+          place-items: center;
+        }
+        .moods button svg {
+          width: 34px;
+          height: 34px;
+        }
+        .moods button.on {
+          background: var(--lime);
+        }
+        .chest {
+          display: flex;
+          gap: 14px;
+          align-items: center;
+          background: var(--sun);
+          color: var(--on);
+        }
+        .chest svg {
+          width: 58px;
+          height: 58px;
+          flex: none;
+        }
+        .wiggle {
+          animation: wig 1.6s infinite;
+        }
+        @keyframes wig {
+          0%,
+          70%,
+          100% {
+            transform: rotate(0);
+          }
+          75% {
+            transform: rotate(-10deg);
+          }
+          85% {
+            transform: rotate(10deg);
+          }
+          92% {
+            transform: rotate(-5deg);
+          }
+        }
+        .coach {
+          white-space: pre-wrap;
+          background: var(--soft);
+          border: 2px solid var(--line);
+          border-radius: 14px;
+          padding: 12px;
+          margin-top: 10px;
+          font-weight: 500;
+        }
+        .env {
+          background: #fff2c4;
+          color: var(--on);
+        }
+      </style>
+      <section class="card boss" id="bossCard"></section>
+      <section class="card near tilt2" id="nearCard"></section>
+      <section class="card">
+        <div class="row">
+          <h3>main quests</h3>
+          <span class="sp"></span><span class="lbl" id="qCount"></span>
+        </div>
+        <div id="levers"></div>
+        <button class="b-flat" id="addLever" style="margin-top: 8px">+ add a lever</button>
+      </section>
+      <section class="card side tilt" id="sideCard"></section>
+      <section class="card">
+        <div class="row">
+          <h3>reality checks</h3>
+          <span class="sp"></span
+          ><span
+            class="chip hide"
+            id="comboL"
+            style="background: var(--pink); color: #fff; border-color: var(--line)"
+          ></span>
+        </div>
+        <p class="lbl" style="margin: 4px 0 0">
+          one honest line each. answering in a row builds a combo.
+        </p>
+        <div id="pings"></div>
+      </section>
+      <section class="card" id="closeCard"></section>
+    </main>
+
+    <style>
+      .comp {
+        border-top: 2px dashed var(--soft);
+        padding: 12px 0;
+      }
+      .comp:first-of-type {
+        border-top: 0;
+      }
+      .comp h4 {
+        margin: 0;
+        font-family: Unbounded;
+        font-size: 14px;
+      }
+      .comp .tag {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 99px;
+        border: 2px solid var(--line);
+        background: var(--soft);
+      }
+      .comp p {
+        margin: 6px 0 0;
+        white-space: pre-wrap;
+      }
+      .comp p.empty {
+        color: var(--mute);
+        font-style: italic;
+      }
+      .bad {
+        background: #141217;
+        color: #f4f1ff;
+      }
+      .bad h3 {
+        color: var(--pink);
+      }
+      .good {
+        background: var(--mint);
+        color: var(--on);
+      }
+    </style>
+    <main class="wrap hide" id="v-game">
+      <section class="card bad tilt">
+        <h3>the bad ending</h3>
+        <p class="lbl" style="color: #a9a2bf; margin: 4px 0 0">what happens if nothing changes</p>
+        <p id="antiBig" style="font-size: 18px; margin: 10px 0 0; white-space: pre-wrap"></p>
+      </section>
+      <section class="card good tilt2">
+        <h3>the good ending</h3>
+        <p id="visBig" style="font-size: 18px; margin: 10px 0 0; white-space: pre-wrap"></p>
+      </section>
+      <section class="card" id="comps"></section>
+      <section class="card env" id="letterGame"></section>
+      <section class="card">
+        <h3>the excavation</h3>
+        <p class="lbl" id="excL" style="margin: 6px 0 10px"></p>
+        <button class="b-blue" id="excBtn">start digging</button>
+      </section>
+    </main>
+
+    <style>
+      .wrapped {
+        background: linear-gradient(135deg, var(--pink), var(--blue));
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .wrapped h3 {
+        font-size: 18px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .stat {
+        background: var(--soft);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 10px;
+      }
+      .stat .num {
+        font-size: 22px;
+        font-weight: 900;
+      }
+      .chain {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+        margin-top: 10px;
+      }
+      .chain i {
+        aspect-ratio: 1;
+        border-radius: 8px;
+        background: var(--soft);
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-style: normal;
+        font-weight: 700;
+        color: var(--mute);
+      }
+      .chain i.c {
+        background: var(--mint);
+        color: var(--on);
+        border: 2px solid var(--line);
+      }
+      .chain i.p {
+        background: var(--sun);
+        color: var(--on);
+        border: 2px solid var(--line);
+      }
+      .chain i.f {
+        background: #9fd8ff;
+        color: var(--on);
+        border: 2px solid var(--line);
+      }
+      .chain i.m {
+        background: transparent;
+        border: 2px dashed var(--pink);
+      }
+      .chain i.t {
+        outline: 3px solid var(--blue);
+        outline-offset: 1px;
+      }
+      .graph {
+        position: relative;
+        height: 120px;
+        margin-top: 10px;
+      }
+      .graph svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .bar3 {
+        display: flex;
+        height: 16px;
+        border-radius: 9px;
+        overflow: hidden;
+        background: var(--soft);
+        margin-top: 8px;
+        border: 2px solid var(--line);
+      }
+      .bar3 span {
+        height: 100%;
+      }
+      .ach {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .ach div {
+        border-radius: 14px;
+        padding: 10px;
+        background: var(--soft);
+        font-size: 13px;
+        border: 2px solid var(--line);
+      }
+      .ach div b {
+        display: block;
+        font-family: Unbounded;
+        font-size: 12px;
+        margin-bottom: 2px;
+      }
+      .ach div.got {
+        background: var(--lime);
+        color: var(--on);
+      }
+      .ach div.lk {
+        opacity: 0.5;
+        border-style: dashed;
+      }
+      .stk {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .stk div {
+        aspect-ratio: 1;
+        border-radius: 16px;
+        border: 2px dashed var(--mute);
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+      .stk div.got {
+        border: 2.5px solid var(--line);
+        background: var(--soft);
+      }
+      .stk svg {
+        width: 70%;
+        height: 70%;
+      }
+      .stk div:not(.got) svg {
+        filter: grayscale(1);
+        opacity: 0.22;
+      }
+      .stk small {
+        position: absolute;
+        bottom: 3px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .jr {
+        border-top: 2px dashed var(--soft);
+        padding: 10px 0;
+        font-size: 15px;
+      }
+      .jr:first-of-type {
+        border-top: 0;
+      }
+      .cards {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .cards div {
+        border-radius: 14px;
+        padding: 10px 12px;
+        background: var(--soft);
+        border: 2px solid var(--line);
+        font-weight: 500;
+      }
+    </style>
+    <main class="wrap hide" id="v-log">
+      <section class="card wrapped tilt" id="wrappedCard">
+        <div class="sp">
+          <h3>your week, wrapped</h3>
+          <div style="font-size: 14px; opacity: 0.9">a little story about the last 7 days</div>
+        </div>
+        <button class="b-sun" data-x="wrapped">play</button>
+      </section>
+      <section class="card"><div class="stats" id="stats"></div></section>
+      <section class="card">
+        <div class="row">
+          <h3>the chain</h3>
+          <span class="sp"></span><span class="lbl">5 weeks</span>
+        </div>
+        <div class="chain" id="chain"></div>
+        <p class="lbl" style="margin: 8px 0 0">
+          yellow = perfect · green = closed · blue = frozen · dashed = missed
+        </p>
+      </section>
+      <section class="card">
+        <h3>vibe graph</h3>
+        <div class="graph" id="graph"></div>
+        <p class="lbl" id="graphL" style="margin: 6px 0 0"></p>
+      </section>
+      <section class="card">
+        <h3>which arc?</h3>
+        <div class="bar3" id="dirBar"></div>
+        <p class="lbl" id="dirL" style="margin: 6px 0 0"></p>
+      </section>
+      <section class="card">
+        <div class="row">
+          <h3>sticker book</h3>
+          <span class="sp"></span><span class="lbl" id="stkN"></span>
+        </div>
+        <div class="stk" id="stickers"></div>
+      </section>
+      <section class="card">
+        <h3>badges</h3>
+        <div class="ach" id="achs"></div>
+      </section>
+      <section class="card">
+        <h3>alive / dead log</h3>
+        <div id="journal" style="margin-top: 6px"></div>
+      </section>
+      <section class="card">
+        <h3>wisdom cards</h3>
+        <div class="cards" id="vault"></div>
+      </section>
+      <section class="card">
+        <h3>settings</h3>
+        <label class="lbl" style="display: block; margin-top: 10px">your pet's name</label>
+        <div class="row" style="flex-wrap: nowrap">
+          <input id="petName" /><button class="b-lime" data-x="rename">save</button>
+        </div>
+        <p class="lbl" id="syncL" style="margin: 12px 0 10px"></p>
+        <div class="row">
+          <button id="expBtn">export backup</button
+          ><label
+            style="
+              display: inline-grid;
+              place-items: center;
+              min-height: 44px;
+              padding: 0 16px;
+              border-radius: 14px;
+              font-weight: 700;
+              cursor: pointer;
+              border: 2.5px solid var(--line);
+              background: var(--card);
+              box-shadow: 3px 3px 0 var(--line);
+            "
+            >import<input type="file" id="impF" accept="application/json" class="hide"
+          /></label>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      .idea {
+        border-top: 2px dashed var(--soft);
+        padding: 12px 0;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .idea:first-of-type {
+        border-top: 0;
+      }
+      .idea .lk {
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 2px solid var(--line);
+        display: grid;
+        place-items: center;
+        background: var(--soft);
+      }
+      .idea .lk svg {
+        width: 18px;
+        height: 18px;
+      }
+      .idea small {
+        display: block;
+        color: var(--mute);
+      }
+    </style>
+    <main class="wrap hide" id="v-ideas">
+      <section class="card tilt2" style="background: var(--sun); color: var(--on)">
+        <h3>idea jail</h3>
+        <p id="ideaRule" style="margin: 6px 0 10px; font-weight: 500"></p>
+        <input
+          id="ideaT"
+          placeholder="the shiny new idea"
+          style="background: #fff; color: #141217"
+        />
+        <textarea
+          id="ideaW"
+          placeholder="why it's giving (optional)"
+          style="margin-top: 8px; min-height: 56px; background: #fff; color: #141217"
+        ></textarea>
+        <button class="b-pink" id="ideaAdd" style="margin-top: 10px; width: 100%">
+          lock it up · +15 aura
+        </button>
+      </section>
+      <section class="card">
+        <div class="row">
+          <h3>locked up</h3>
+          <span class="sp"></span><span class="lbl" id="ideaN"></span>
+        </div>
+        <div id="ideas"></div>
+      </section>
+    </main>
+
+    <style>
+      nav.tabs {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        padding: 0 10px calc(8px + env(safe-area-inset-bottom));
+      }
+      nav.tabs .wrap {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        border-radius: 22px;
+        box-shadow: 4px 4px 0 var(--line);
+        padding: 4px;
+      }
+      nav.tabs button {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        border-radius: 16px;
+        min-height: 56px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        color: var(--mute);
+        padding: 4px 0;
+        position: relative;
+      }
+      nav.tabs button svg {
+        width: 22px;
+        height: 22px;
+      }
+      nav.tabs button.on {
+        background: var(--lime);
+        color: var(--on);
+      }
+      nav.tabs .dot {
+        position: absolute;
+        top: 6px;
+        right: calc(50% - 18px);
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--pink);
+        border: 2px solid var(--line);
+      }
+    </style>
+    <nav class="tabs" aria-label="Sections">
+      <div class="wrap">
+        <button data-v="today" class="on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="13" r="8" />
+            <circle cx="9.5" cy="12" r="1" fill="currentColor" />
+            <circle cx="14.5" cy="12" r="1" fill="currentColor" />
+            <path d="M9.5 15.5c1.4 1.2 3.6 1.2 5 0" /></svg
+          >today<span class="dot hide" id="dotToday"></span>
+        </button>
+        <button data-v="game">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg
+          >game
+        </button>
+        <button data-v="log">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M5 4h11l3 3v13H5z" />
+            <path d="M9 11h6M9 15h6" /></svg
+          >lore<span class="dot hide" id="dotLog"></span>
+        </button>
+        <button data-v="ideas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" /></svg
+          >ideas
+        </button>
+      </div>
+    </nav>
+
+    <style>
+      .ov {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(18, 16, 24, 0.6);
+        display: grid;
+        place-items: end center;
+        padding: 12px;
+        overflow: auto;
+        backdrop-filter: blur(3px);
+      }
+      .sheet {
+        width: 100%;
+        max-width: 560px;
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        border-radius: 26px;
+        padding: 20px;
+        max-height: 92vh;
+        overflow: auto;
+        box-shadow: 6px 6px 0 var(--line);
+        animation: up 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+      }
+      @keyframes up {
+        from {
+          transform: translateY(60px) rotate(2deg);
+          opacity: 0;
+        }
+      }
+      .sheet h2 {
+        font-size: 24px;
+        margin-bottom: 8px;
+        text-wrap: balance;
+      }
+      .sheet .f {
+        margin-top: 12px;
+      }
+      .sheet.dark {
+        background: #141217;
+        color: #f4f1ff;
+        --line: #f4f1ff;
+      }
+      .sheet.dark .lbl {
+        color: #a9a2bf;
+      }
+      .big {
+        font-family: Unbounded;
+        font-weight: 900;
+        font-size: clamp(64px, 22vw, 110px);
+        line-height: 1;
+        text-align: center;
+        margin: 8px 0;
+        -webkit-text-stroke: 2px var(--line);
+        color: var(--lime);
+      }
+      #toasts {
+        position: fixed;
+        left: 50%;
+        bottom: 100px;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 6px;
+        pointer-events: none;
+      }
+      .toast {
+        background: var(--lime);
+        color: var(--on);
+        border: 2.5px solid #141217;
+        font-family: Unbounded;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 9px 14px;
+        border-radius: 99px;
+        box-shadow: 3px 3px 0 #141217;
+        animation: pop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+        white-space: nowrap;
+        max-width: 92vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .toast.pk {
+        background: var(--pink);
+        color: #fff;
+      }
+      @keyframes pop {
+        from {
+          transform: translateY(20px) scale(0.6);
+          opacity: 0;
+        }
+      }
+      .conf {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 70;
+        overflow: hidden;
+      }
+      .conf svg {
+        position: absolute;
+        top: -24px;
+        width: 18px;
+        height: 18px;
+        animation: fall 1.8s cubic-bezier(0.3, 0.6, 0.6, 1) forwards;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(108vh) rotate(600deg);
+        }
+      }
+      .prog {
+        height: 10px;
+        background: var(--soft);
+        border: 2px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 6px 0 14px;
+      }
+      .prog i {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+      }
+      .story {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: flex;
+        flex-direction: column;
+        color: #fff;
+        padding: calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+        transition: background 0.4s;
+      }
+      .story .bars {
+        display: flex;
+        gap: 4px;
+      }
+      .story .bars i {
+        flex: 1;
+        height: 4px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.35);
+        overflow: hidden;
+      }
+      .story .bars i b {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: #fff;
+      }
+      .story .bars i.done b {
+        width: 100%;
+      }
+      .story .bars i.cur b {
+        animation: fill 5s linear forwards;
+      }
+      @keyframes fill {
+        to {
+          width: 100%;
+        }
+      }
+      .story .sc {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+        max-width: 560px;
+        margin: 0 auto;
+        width: 100%;
+        animation: up 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+      }
+      .story .k {
+        font-family: Unbounded;
+        font-weight: 900;
+        font-size: clamp(64px, 24vw, 140px);
+        line-height: 0.95;
+        -webkit-text-stroke: 2px #141217;
+      }
+      .story h2 {
+        font-size: clamp(26px, 7vw, 40px);
+        text-wrap: balance;
+      }
+      .story p {
+        font-size: 19px;
+        margin: 0;
+      }
+      .story .x {
+        position: absolute;
+        top: calc(26px + env(safe-area-inset-top));
+        right: 14px;
+        min-height: 40px;
+        padding: 0 12px;
+        background: rgba(0, 0, 0, 0.25);
+        color: #fff;
+        border-color: #fff;
+        box-shadow: none;
+      }
+    </style>
+    <div id="ov" class="ov hide" role="dialog" aria-modal="true">
+      <div class="sheet" id="sheet"></div>
+    </div>
+    <div id="story" class="story hide"></div>
+    <div id="toasts"></div>
+    <div class="conf" id="conf"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

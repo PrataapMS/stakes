@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+playwright-report/
+.DS_Store
+*.local.*
+stakes-backup-*.json
+
+# local-only: spec, roadmap and Claude working notes
+docs/
+CLAUDE.md
