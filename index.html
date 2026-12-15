@@ -438,6 +438,19 @@
       <section class="card pet tilt" id="petCard"></section>
       <div id="dailyInvite"></div>
       <style>
+        .risk {
+          background: var(--sun);
+          color: #111;
+          display: flex;
+          gap: 10px;
+          align-items: center;
+        }
+        .risk .sp div {
+          font-size: 14px;
+        }
+      </style>
+      <div id="riskBar"></div>
+      <style>
         .hab .ring {
           color: var(--ink);
           flex: none;
@@ -1512,6 +1525,19 @@
         <label class="lbl" style="display: block; margin-top: 10px">your pet's name</label>
         <div class="row" style="flex-wrap: nowrap">
           <input id="petName" /><button class="b-lime" data-x="rename">save</button>
+        </div>
+        <div id="remindSet" class="hide">
+          <label class="lbl" style="display: block; margin-top: 12px" for="remindT"
+            >daily check-in reminder</label
+          >
+          <div class="row" style="flex-wrap: nowrap">
+            <input type="time" id="remindT" /><button class="b-lime" data-x="hIcs">
+              add to calendar
+            </button>
+          </div>
+          <p class="lbl" style="margin: 6px 0 0">
+            stakes never pings you. your calendar app will, once a day, at this time.
+          </p>
         </div>
         <p class="lbl" id="syncL" style="margin: 12px 0 10px"></p>
         <div class="row">

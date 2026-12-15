@@ -18,9 +18,9 @@ import { render } from "./render/index.js";
 const PICK = { id: "stakes", startIn: "downloads" };
 const canPick = () => typeof window.showSaveFilePicker === "function" && window.top === window;
 
-async function deliver(filename, data, type, said) {
+async function deliver(filename, data, type, said, backup = true) {
   const done = () => {
-    S.exported = today();
+    if (backup) S.exported = today();
     save();
     render();
   };
@@ -153,6 +153,9 @@ export function toMarkdown() {
   }
   return L.join("\n");
 }
+
+/** Save any other file (a calendar reminder, a csv) the same way, without counting as a backup. */
+export const saveFile = (filename, data, type, said) => deliver(filename, data, type, said, false);
 
 export function exportMarkdown() {
   return deliver(`stakes-${today()}.md`, toMarkdown(), "text/markdown", "your writing");

@@ -28,6 +28,8 @@ import { earned } from "./badges.js";
 import { urgeStart, urgeSwap, urgeDone, urgeQuit } from "./urge.js";
 import { SHOP, BOSSES } from "./tune.js";
 import { add } from "../dates.js";
+import { icsFor } from "./remind.js";
+import { saveFile } from "../backup.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
 
@@ -332,6 +334,18 @@ export async function dailyAct(x, b) {
     S.daily.resetSeen = true;
     save();
     onboard();
+    return true;
+  }
+  if (x === "hIcs") {
+    const v = document.querySelector("#remindT").value;
+    if (/^\d\d:\d\d$/.test(v)) S.daily.profile.remind = v;
+    save();
+    await saveFile(
+      "stakes-reminder.ics",
+      icsFor(S.daily.profile, hk()),
+      "text/calendar",
+      "calendar reminder",
+    );
     return true;
   }
   if (x === "hResetLater") {

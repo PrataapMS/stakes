@@ -7,6 +7,7 @@ import { diff } from "../dates.js";
 import { habitsOn, dayStats, flex, coins, comboMult } from "./engine.js";
 import { T } from "./tune.js";
 import { hk } from "./clock.js";
+import { risk } from "./remind.js";
 
 /** A small progress ring, 0..1. */
 export const ring = (p, size = 34) => {
@@ -71,4 +72,21 @@ export function rInvite() {
   } else if (resetNudge) {
     el.innerHTML = `<section class="card invite tilt2"><div class="sp"><b class="u">day ${T.resetDay}. ready for the deep end?</b><div style="font-size:14px">${esc(S.pet.name)} found the reset: your bad ending, your good ending, a one-month project boss. it unlocks main quests and reality checks.</div></div><div class="row" style="flex-direction:column;align-items:stretch"><button class="b-pink" data-x="hResetGo">open it</button><button class="b-flat" data-x="hResetLater">later</button></div></section>`;
   } else el.innerHTML = "";
+}
+
+/** The streak-at-risk banner: real numbers only, shown after the reminder time. */
+export function rRisk() {
+  const el = $("#riskBar"),
+    r = S.daily.on ? risk(S, hk()) : null;
+  el.innerHTML = r
+    ? `<section class="card risk" role="status"><div class="sp"><b class="u">${r.streak}-day streak on the line</b><div>${r.need} more habit${r.need > 1 ? "s" : ""} and it lives. the day closes at ${S.daily.profile.start}am.</div></div></section>`
+    : "";
+}
+
+/** Settings row for the calendar reminder; hidden until daily habits are on. */
+export function rRemindSet() {
+  const el = $("#remindSet");
+  el.classList.toggle("hide", !S.daily.on);
+  const t = $("#remindT");
+  if (S.daily.on && document.activeElement !== t) t.value = S.daily.profile.remind;
 }

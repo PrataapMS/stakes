@@ -355,3 +355,52 @@ test("urge: a real minute, then held the line pays once; leaving early costs not
   expect(S.daily.urges.n).toBe(1);
   expect(S.xp).toBe(xp0 + 5);
 });
+
+test("streak at risk: a real banner late in the day, and a calendar reminder file", async ({
+  browser,
+}) => {
+  const errors = [];
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(clockScript(10));
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await onboard(page);
+  for (let i = 0; i < 3; i++) await page.locator("#hlist .hb").nth(i).click();
+  await dismiss(page);
+  await expect(page.locator("#riskBar")).toBeEmpty(); // passed today
+  const saved = await page.evaluate(() => localStorage.getItem("stakes.v1"));
+  await ctx.close();
+
+  const ctx2 = await browser.newContext();
+  await ctx2.addInitScript(clockScript(22, 1));
+  await ctx2.addInitScript(() => delete window.showSaveFilePicker);
+  const p2 = await ctx2.newPage();
+  p2.on("pageerror", (e) => errors.push(String(e)));
+  await p2.goto("/");
+  await p2.evaluate((s) => localStorage.setItem("stakes.v1", s), saved);
+  await p2.reload();
+  await dismiss(p2);
+  await expect(p2.locator("#riskBar")).toContainText("1-day streak on the line");
+  await expect(p2.locator("#riskBar")).toContainText("2 more habits");
+  await p2.locator("#hlist .hb").nth(0).click();
+  await expect(p2.locator("#riskBar")).toContainText("1 more habit and");
+  await p2.locator("#hlist .hb").nth(1).click();
+  await expect(p2.locator("#riskBar")).toBeEmpty();
+
+  await dismiss(p2);
+  await p2.click("nav.tabs [data-v=log]");
+  await expect(p2.locator("#remindT")).toHaveValue("21:00");
+  await p2.fill("#remindT", "20:30");
+  const [dl] = await Promise.all([p2.waitForEvent("download"), p2.click("[data-x=hIcs]")]);
+  expect(dl.suggestedFilename()).toBe("stakes-reminder.ics");
+  const ics = await (await dl.createReadStream())
+    .toArray()
+    .then((c) => Buffer.concat(c).toString());
+  expect(ics).toContain("RRULE:FREQ=DAILY");
+  expect(ics).toMatch(/DTSTART:\d{8}T203000/);
+  const S = await p2.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S.daily.profile.remind).toBe("20:30");
+  expect(S.exported || null).toBeNull(); // a reminder is not a backup
+  await ctx2.close();
+  expect(errors).toEqual([]);
+});

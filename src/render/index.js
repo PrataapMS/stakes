@@ -9,7 +9,7 @@ import { rBoss } from "../boss.js";
 import { rLetter } from "../letter.js";
 import { rThreads } from "../threads.js";
 import { rDig } from "../excavation.js";
-import { rHabits, rHeartsCoins, rInvite } from "../daily/today.js";
+import { rHabits, rHeartsCoins, rInvite, rRisk, rRemindSet } from "../daily/today.js";
 import { rTasks } from "../daily/tasks.js";
 import { rHabitsTab } from "../daily/grid.js";
 import { rBossH } from "../daily/boss.js";
@@ -25,6 +25,7 @@ export function render() {
   rHeartsCoins();
   rPet();
   rInvite();
+  rRisk();
   rHabits();
   rBossH();
   rTasks();
@@ -42,6 +43,7 @@ export function render() {
   rDig();
   rLog();
   rShop();
+  rRemindSet();
   rThreads();
   rIdeas();
 }
