@@ -8,6 +8,7 @@ import { bossFor, bossHp, bossDmg } from "./engine.js";
 import { T } from "./tune.js";
 import { bossSVG } from "../svg.js";
 import { hk } from "./clock.js";
+import { mcPending } from "./month.js";
 
 /** Damage dealt on day k alone. */
 function dmgOn(D, k) {
@@ -33,6 +34,10 @@ export function rBossH() {
     c = $("#hbossCard");
   c.classList.toggle("hide", !D.on);
   if (!D.on) return;
+  if (mcPending(S, hk())) {
+    c.innerHTML = `<div class="bosshead"><div><span class="lbl" style="color:#fff">monthly boss</span><h2>??? in the fog</h2></div>${bossSVG(1, false)}</div><p style="margin:8px 0 10px;font-weight:500">a new month. three questions about the last one, then the boss shows its face. your check-ins already hit it.</p><button class="b-lime" style="width:100%" data-x="mcOpen">reset check · 2 min</button>`;
+    return;
+  }
   const k = hk(),
     m = mk(k),
     b = spawnBoss(),

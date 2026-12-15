@@ -16,6 +16,7 @@ import { letterOpen } from "./letter.js";
 import { confront } from "./flows.js";
 import { startOnboarding } from "./daily/onboard.js";
 import { wakeDaily } from "./daily/act.js";
+import { mcOpen } from "./daily/mcheck.js";
 import "./events.js";
 
 load();
@@ -26,6 +27,7 @@ render();
 if (!S.setup.done && !S.daily.on) startOnboarding();
 else {
   confront();
+  if ($("#ov").classList.contains("hide")) mcOpen(true);
   if (letterOpen() && !S.letter.read) $("#dotToday").classList.remove("hide");
 }
 
@@ -45,6 +47,7 @@ document.addEventListener("visibilitychange", () => {
     render();
     rPet(true);
     confront();
+    if ($("#ov").classList.contains("hide")) mcOpen(true);
   }
 });
 

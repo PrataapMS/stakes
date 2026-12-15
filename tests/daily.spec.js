@@ -436,3 +436,62 @@ test("reset to habits: main quests become habits that know what they fight", asy
   expect(S.daily.habits.every((h) => h.src)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("monthly reset check: the boss waits in the fog, then wears your bad ending", async ({
+  browser,
+}) => {
+  const errors = [];
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(clockScript(10));
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await onboard(page);
+  await page.evaluate(() => {
+    const S = JSON.parse(localStorage.getItem("stakes.v1"));
+    S.setup.done = true;
+    S.setup.anti = "Ten half-built apps.\nnobody using any";
+    for (const b of Object.values(S.daily.bosses)) b.dead = b.at; // slain: no rematch
+    localStorage.setItem("stakes.v1", JSON.stringify(S));
+  });
+  const saved = await page.evaluate(() => localStorage.getItem("stakes.v1"));
+  await ctx.close();
+
+  // The 2nd of next month.
+  const n = new Date(),
+    off = Math.round(
+      (new Date(n.getFullYear(), n.getMonth() + 1, 2) -
+        new Date(n.getFullYear(), n.getMonth(), n.getDate())) /
+        864e5,
+    );
+  const ctx2 = await browser.newContext();
+  await ctx2.addInitScript(clockScript(10, off));
+  const p2 = await ctx2.newPage();
+  p2.on("pageerror", (e) => errors.push(String(e)));
+  await p2.goto("/");
+  await p2.evaluate((s) => localStorage.setItem("stakes.v1", s), saved);
+  await p2.reload();
+  // Missed days come first; the check waits on the boss card.
+  for (let i = 0; i < 4; i++) {
+    await p2.waitForTimeout(700);
+    if (await p2.locator("#ov.hide").count()) break;
+    const b = p2.locator("#sheet [data-x=reset], #sheet [data-x=close]");
+    if (await b.count()) await b.first().click();
+    else break;
+  }
+  if (!(await p2.locator("#ov.hide").count()))
+    await expect(p2.locator("#sheet")).toContainText("before the boss steps out");
+  else {
+    await expect(p2.locator("#hbossCard")).toContainText("??? in the fog");
+    await p2.click("#hbossCard [data-x=mcOpen]");
+  }
+  await expect(p2.locator("#sheet")).toContainText("“ten half-built apps”");
+  await p2.click("#sheet [data-x=mcLand][data-v=half]");
+  await p2.fill("#mc_change", "ship every friday");
+  await p2.click("#sheet [data-x=mcDone]");
+  await expect(p2.locator("#hbossCard h2")).toHaveText("ten half-built apps");
+  const S = await p2.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  const m = Object.keys(S.daily.mchecks)[0];
+  expect(S.daily.mchecks[m]).toMatchObject({ landed: "half", change: "ship every friday" });
+  await ctx2.close();
+  expect(errors).toEqual([]);
+});
