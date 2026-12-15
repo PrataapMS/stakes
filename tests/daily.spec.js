@@ -404,3 +404,35 @@ test("streak at risk: a real banner late in the day, and a calendar reminder fil
   await ctx2.close();
   expect(errors).toEqual([]);
 });
+
+test("reset to habits: main quests become habits that know what they fight", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.addInitScript(clockScript(10));
+  await page.goto("/");
+  await page.click("[data-x=obReset]");
+  await page.fill("#o_pet", "Bloop");
+  await page.fill("#o_anti", "ten half-built apps\nand no users");
+  await page.fill("#o_boss", "ship to 10 users");
+  await page.fill("#o_steps", "fix install\ndeploy");
+  await page.fill("#o_lev", "ship one fix\nrun 2k\ncold shower");
+  await page.click("[data-x=onb]");
+  await page.click("#sheet [data-x=sgOffer]");
+  await expect(page.locator("#sheet .obh")).toHaveCount(3);
+  await expect(page.locator("#sheet")).toContainText("money & career · daily · easy");
+  await page.click("#sheet [data-x=sgTog][data-i='2']"); // not the shower
+  await expect(page.locator("#sheet [data-x=sgAdd]")).toHaveText("add 2 habits");
+  await page.click("#sheet [data-x=sgAdd]");
+  await expect(page.locator("#ov")).toHaveClass(/hide/);
+  await expect(page.locator("#hlist .hb")).toHaveCount(2);
+  await expect(page.locator("#hlist")).toContainText("run 2k");
+  await page.click("#hlist [data-x=hMore] >> nth=0");
+  await expect(page.locator("#sheet")).toContainText("fighting: ten half-built apps");
+
+  // Editing the setup again doesn't re-offer what was added or turned down.
+  const S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S.daily.on).toBe(true);
+  expect(S.daily.sgNo).toEqual(["cold shower"]);
+  expect(S.daily.habits.every((h) => h.src)).toBe(true);
+  expect(errors).toEqual([]);
+});

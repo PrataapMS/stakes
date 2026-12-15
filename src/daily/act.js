@@ -30,6 +30,7 @@ import { urgeStart, urgeSwap, urgeDone, urgeQuit } from "./urge.js";
 import { SHOP, BOSSES } from "./tune.js";
 import { add } from "../dates.js";
 import { icsFor } from "./remind.js";
+import { offerAct } from "./offer.js";
 import { saveFile } from "../backup.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
@@ -168,6 +169,10 @@ export async function dailyAct(x, b) {
   if (ob === "reset") {
     close();
     setTimeout(onboard, 50);
+    return true;
+  }
+  if (x.startsWith("sg")) {
+    if (offerAct(x, b) && x !== "sgTog") after();
     return true;
   }
   if (ob) {

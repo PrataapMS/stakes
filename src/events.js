@@ -40,6 +40,9 @@ import {
 import { openThread, threadCoach } from "./threads.js";
 import { exportJSON, exportMarkdown, importFile, importPick } from "./backup.js";
 import { freezeMax } from "./daily/engine.js";
+import { suggest } from "./daily/suggest.js";
+import { offerHabits } from "./daily/offer.js";
+import { hk } from "./daily/clock.js";
 import { claude_use } from "./caps.js";
 import { dailyAct, wireHold, wireEnter } from "./daily/act.js";
 
@@ -277,16 +280,17 @@ document.addEventListener("click", async (e) => {
     const first = !s.done;
     s.done = true;
     close();
+    const offer = suggest(S, hk()).length > 0;
     if (first) {
       S.xp += 10;
       setTimeout(() => {
         confetti(80);
         sfx.up();
         open(
-          `<div style="width:140px;margin:0 auto">${petSVG("thriving", 1)}</div><h2 style="text-align:center">meet ${esc(S.pet.name)}</h2><p style="text-align:center">${esc(S.pet.name)} lives on your progress. clear quests and it thrives. ghost it and it fades. no pressure. (a little pressure.)</p><button class="b-lime" style="width:100%" data-x="close">hi ${esc(S.pet.name)}</button>`,
+          `<div style="width:140px;margin:0 auto">${petSVG("thriving", 1)}</div><h2 style="text-align:center">meet ${esc(S.pet.name)}</h2><p style="text-align:center">${esc(S.pet.name)} lives on your progress. clear quests and it thrives. ghost it and it fades. no pressure. (a little pressure.)</p><button class="b-lime" style="width:100%" data-x="${offer ? "sgOffer" : "close"}">hi ${esc(S.pet.name)}</button>`,
         );
       }, 300);
-    }
+    } else if (offer) setTimeout(offerHabits, 300);
     save();
     render();
     rPet(true);

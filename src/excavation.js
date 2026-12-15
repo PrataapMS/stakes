@@ -7,6 +7,7 @@ import { EXC } from "./data.js";
 import { S, save } from "./state.js";
 import { today, fmt } from "./dates.js";
 import { open, close, addXP, award, confetti, toast } from "./juice.js";
+import { offerHabits } from "./daily/offer.js";
 
 /** Which excavation answer feeds which part of the build. */
 const DERIVED = [
@@ -72,6 +73,7 @@ export function excFinish() {
     });
     save();
     close();
+    setTimeout(offerHabits, 900); // after the confetti: the dig's quests can become habits
     return;
   }
   const diffs = DERIVED.map(([k, i, lab]) => [k, lab, derive(a, i)]).filter(

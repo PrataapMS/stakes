@@ -39,6 +39,10 @@ test("a full perfect day earns a chest that opens tomorrow", async ({ browser })
   await page.fill("#o_steps", "Fix install flow\nDeploy to Netlify\nInvite 10 users");
   await page.fill("#o_lev", "Write design doc\nFix the install bug");
   await page.click("[data-x=onb]");
+  // Meet the pet, then turn down the offer to make the quests daily habits.
+  await page.click("#sheet [data-x=sgOffer]");
+  await expect(page.locator("#sheet")).toContainText("make them daily?");
+  await page.click("#sheet [data-x=sgNo]");
   await dismissModals(page);
 
   await page.click('[data-x=lev][data-i="0"]');
