@@ -50,6 +50,7 @@ export const D0 = () => ({
   taskN: 0, // tasks ever finished (planner badge)
   cbDone: 0, // comebacks completed
   sgNo: [], // main quests offered as habits and turned down (lowercase), never offered again
+  mchecks: {}, // "YYYY-MM" -> { at, landed, change } or { at, skip: 1 }: the monthly reset check
 });
 
 /* ---------- schedule ---------- */

@@ -11,6 +11,7 @@ export const T = {
     urge: 5,
     urgeCap: 3, // rewarded urges per day
     review: 30, // weekly review, once per week
+    mcheck: 20, // monthly reset check, once per month
   },
   combo: { step: 0.1, max: 1.5 }, // habit aura × (1 + 0.1 × perfect days in a row)
   coin: { habit: 1, perfect: 5, level: 20, boss: 100, ghost: 50 },
