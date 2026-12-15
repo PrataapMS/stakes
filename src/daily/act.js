@@ -19,6 +19,7 @@ import { SLIP, BOSS_HIT } from "./copy.js";
 import { habitXP } from "./today.js";
 import { startOnboarding, obAct } from "./onboard.js";
 import { hk } from "./clock.js";
+import { editHabit, saveHabit, archiveHabit, restoreHabit } from "./editor.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
 
@@ -209,6 +210,24 @@ export async function dailyAct(x, b) {
     // Logging a value at or over the target counts as done.
     if (h.target && e.v >= h.target.v && e.s !== "done") markDone(h, k, null);
     close();
+    after();
+    return true;
+  }
+  if (x === "hAdd" || x === "hEdit") {
+    editHabit(x === "hEdit" ? b.dataset.id : null);
+    return true;
+  }
+  if (x === "hSave") {
+    if (saveHabit(b.dataset.id)) after();
+    return true;
+  }
+  if (x === "hArchive") {
+    archiveHabit(b.dataset.id);
+    after();
+    return true;
+  }
+  if (x === "hRestore") {
+    restoreHabit(b.dataset.id);
     after();
     return true;
   }

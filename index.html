@@ -79,7 +79,8 @@
       }
       button,
       input,
-      textarea {
+      textarea,
+      select {
         font: inherit;
         color: inherit;
       }
@@ -127,7 +128,8 @@
         border-width: 2px;
       }
       input,
-      textarea {
+      textarea,
+      select {
         width: 100%;
         background: var(--soft);
         border: 2px solid var(--line);
@@ -1633,6 +1635,72 @@
       }
     </style>
     <style>
+      .hegrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .hegrid label {
+        display: grid;
+        gap: 4px;
+      }
+      select {
+        min-height: 44px;
+      }
+      .hedays {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .hedays label {
+        position: relative;
+      }
+      .hedays input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .hedays span {
+        display: grid;
+        place-items: center;
+        min-width: 44px;
+        min-height: 44px;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .hedays input:checked + span {
+        background: var(--lime);
+        color: var(--on);
+      }
+      .hedays input:focus-visible + span {
+        outline: 3px solid var(--blue);
+      }
+      .hepriv {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 12px;
+        font-size: 14px;
+      }
+      .hepriv input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+      }
+      .warn {
+        background: var(--sun);
+        color: var(--on);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-weight: 500;
+      }
       .obdots {
         display: flex;
         gap: 6px;

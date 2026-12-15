@@ -127,3 +127,31 @@ test("three days away settle in order on open: hearts lost, streak broken kindly
   await expect(p2.locator("#hcL")).toContainText("♥♥♥♡♡");
   await ctx2.close();
 });
+
+test("add, edit and archive a habit", async ({ page }) => {
+  await page.addInitScript(clockScript(10));
+  await page.goto("/");
+  await onboard(page);
+  await page.click("[data-x=hAdd]");
+  await expect(page.locator("#sheet")).toContainText("stack slowly"); // soft cap in week 1
+  await page.fill("#he_name", "stretch");
+  await page.fill("#he_icon", "🤸");
+  await page.selectOption("#he_sched", "week");
+  await page.fill("#he_n", "3");
+  await page.click("[data-x=hSave]");
+  await expect(page.locator("#hlist .hb")).toHaveCount(4);
+  await expect(page.locator("#hlist")).toContainText("3× a week");
+  // a weekly-target habit never counts against the day until it is done
+  await expect(page.locator("#habitCard")).toContainText("0/3 done");
+
+  await page.click("#hlist [data-x=hMore] >> nth=3");
+  await page.click("[data-x=hEdit]");
+  await page.fill("#he_name", "stretch 5 min");
+  await page.click("[data-x=hSave]");
+  await expect(page.locator("#hlist")).toContainText("stretch 5 min");
+
+  await page.click("#hlist [data-x=hMore] >> nth=3");
+  await page.click("[data-x=hEdit]");
+  await page.click("[data-x=hArchive]");
+  await expect(page.locator("#hlist .hb")).toHaveCount(3);
+});
