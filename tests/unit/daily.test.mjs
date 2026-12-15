@@ -271,3 +271,24 @@ test("shop: costs come from earned coins only; limits hold; cosmetics are bought
     S.daily.ledger.reduce((a, e) => a + e.n, 0),
   );
 });
+
+test("badges are a read of the record", async () => {
+  const { earned } = await import("../../src/daily/badges.js");
+  const S = S0([habit("a"), habit("w", { name: "wake at 07:00", key: "wake" })], "2026-03-01");
+  assert.deepEqual(earned(S, "2026-03-01"), []);
+  for (let i = 0; i < 21; i++) {
+    const k = add("2026-03-01", i);
+    S.daily.checks[k] = {
+      a: { s: "done", at: new Date(2026, 2, 1 + i, 23, 30).getTime() },
+      w: { s: "done", at: 0 },
+    };
+  }
+  E.settle(S, "2026-03-22");
+  const got = earned(S, "2026-03-22");
+  for (const id of ["h1", "s3", "s7", "s14", "pweek", "early", "night"])
+    assert.ok(got.includes(id), id);
+  assert.ok(!got.includes("s30"));
+  assert.ok(!got.includes("slay1"));
+  S.daily.bosses["2026-03"] = { dead: "2026-03-20" };
+  assert.ok(earned(S, "2026-03-22").includes("slay1"));
+});

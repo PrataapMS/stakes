@@ -107,6 +107,18 @@ export const ACH = [
   ["crit", "critical", "land a critical hit on the boss"],
   ["pet", "bestie", "pat your pet 20 times"],
   ["h1", "checked in", "tick your first habit"],
+  ["s3", "warming up", "3-day streak"],
+  ["s100", "triple digits", "100-day streak"],
+  ["s365", "a whole year", "365-day streak"],
+  ["pweek", "perfect week", "7 perfect habit days in a row"],
+  ["comeback", "comeback", "climb out of comeback mode"],
+  ["slay1", "boss slayer", "defeat a monthly boss"],
+  ["slay3", "boss slayer ×3", "defeat 3 monthly bosses"],
+  ["slay12", "boss slayer ×12", "defeat 12 monthly bosses"],
+  ["held", "held the line", "survive 10 urges"],
+  ["early", "early bird", "check in your wake-up habit 20 times"],
+  ["night", "night shift", "10 check-ins after 23:00"],
+  ["plan100", "planner pro", "finish 100 tasks"],
 ];
 export const STK = [
   ["star", "#ffd23f", "c"],

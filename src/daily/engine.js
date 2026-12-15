@@ -44,6 +44,7 @@ export const D0 = () => ({
   resetSeen: false, // the day-3 reset prompt was shown
   checks0: null, // first ever check-in day
   taskN: 0, // tasks ever finished (planner badge)
+  cbDone: 0, // comebacks completed
 });
 
 /* ---------- schedule ---------- */
@@ -185,6 +186,7 @@ function closeDay(S, k, ev) {
     if (D.comeback.run >= T.comeback.days) {
       D.comeback = null;
       D.hearts = Math.min(D.maxHearts, Math.max(D.hearts, T.comeback.hearts));
+      D.cbDone = (D.cbDone || 0) + 1;
       ev.push({ k: "comebackDone", day: k });
     }
   } else if (D.hearts === 0) {

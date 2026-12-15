@@ -24,6 +24,7 @@ import { addTask, tickTask, delTask, moveTask, carry } from "./tasks.js";
 import { setMonth, selDay } from "./grid.js";
 import { spawnBoss } from "./boss.js";
 import { claim } from "./bounty.js";
+import { earned } from "./badges.js";
 import { SHOP, BOSSES } from "./tune.js";
 import { add } from "../dates.js";
 
@@ -35,6 +36,7 @@ export function wakeDaily() {
   if (!D.on) return [];
   const ev = settle(S, hk());
   spawnBoss();
+  for (const id of earned(S, hk())) award(id);
   if (!ev.length) return ev;
   save();
   const frz = ev.filter((e) => e.k === "freeze"),
@@ -329,6 +331,7 @@ export function after() {
   const D = S.daily,
     l = lvlOf(S.xp).l;
   S.best = Math.max(S.best, streak(S));
+  for (const id of earned(S, hk())) award(id);
   if (D.on && l > D.lvPaid) {
     const n = l - D.lvPaid;
     D.lvPaid = l;

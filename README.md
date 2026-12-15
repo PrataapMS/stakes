@@ -130,7 +130,7 @@ which version it should run on.
 - **find the pattern** — hand one thread's whole history to the coach, and get three blunt lines back.
 
 **The reward layer, unapologetically.** Aura and levels (NPC → side character → … → mythic),
-streaks with freezes, chests that drop stickers, wisdom cards and the occasional legendary, 18
+streaks with freezes, chests that drop stickers, wisdom cards and the occasional legendary, 31
 badges, a weekly Wrapped story, and a letter to future you that stays sealed until the deadline.
 
 **No dark patterns.** No fake notifications, no fake timers, no invented scarcity, no cost you were
