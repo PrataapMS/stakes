@@ -7,6 +7,10 @@
 
 import { add, pk, mk, wk, monthEnd, diff } from "../dates.js";
 import { T, BOSSES } from "./tune.js";
+import { has } from "../entitlements.js";
+
+/** How many freezes a player may hold: the third slot is a (currently free) Pro feature. */
+export const freezeMax = () => (has("freeze.slot3") ? T.freezeMax : T.freezeMax - 1);
 
 /** A blank S.daily. Add fields here; state.js norm() merges saves over it. */
 export const D0 = () => ({
@@ -375,7 +379,9 @@ export function habitRange(D, h, a, b) {
 export function cantBuy(S, it, k) {
   const D = S.daily;
   if (["theme", "skin"].includes(it.kind) && D.inv.own.includes(it.id)) return "owned";
-  if (it.id === "freeze" && S.freezes >= T.freezeMax) return `you hold the max (${T.freezeMax})`;
+  if (it.needs && !has(it.needs)) return "locked";
+  const fmax = freezeMax();
+  if (it.id === "freeze" && S.freezes >= fmax) return `you hold the max (${fmax})`;
   if (it.id === "heart" && D.comeback) return "comeback mode: earn them back";
   if (it.id === "heart" && D.hearts >= D.maxHearts) return "hearts are full";
   if (it.id === "reroll") {

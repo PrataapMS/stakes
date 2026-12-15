@@ -1,7 +1,7 @@
 // Cache-first app shell, refreshed in the background.
 // Invariant 8: bump C whenever a shipped file changes, or installed phones keep
 // serving the old shell until their next background refresh.
-const C = "stakes-v18";
+const C = "stakes-v19";
 const A = [
   "./",
   "index.html",
@@ -52,6 +52,7 @@ const A = [
   "src/daily/badges.js",
   "src/daily/urge.js",
   "src/daily/remind.js",
+  "src/entitlements.js",
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(A)));

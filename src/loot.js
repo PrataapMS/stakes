@@ -6,6 +6,7 @@ import { S, save } from "./state.js";
 import { today, add } from "./dates.js";
 import { roll } from "./rules.js";
 import { stkSVG } from "./svg.js";
+import { freezeMax } from "./daily/engine.js";
 import { open, confetti, sfx, buzz, award } from "./juice.js";
 import { render } from "./render/index.js";
 
@@ -15,7 +16,7 @@ export function openChest() {
   S.loot.unshift({ k: it.k, label: it.label, i: it.i, date: today() });
   if (it.k === "leg") S.xp += 250;
   if (it.k === "xp") S.xp += 40;
-  if (it.k === "frz") S.freezes = Math.min(3, S.freezes + 1);
+  if (it.k === "frz") S.freezes = Math.min(freezeMax(), S.freezes + 1);
   if (it.k === "mult") S.mult[add(today(), 1)] = 2;
   let dupe = false;
   if (it.k === "stk") {

@@ -39,6 +39,7 @@ import {
 } from "./excavation.js";
 import { openThread, threadCoach } from "./threads.js";
 import { exportJSON, exportMarkdown, importFile, importPick } from "./backup.js";
+import { freezeMax } from "./daily/engine.js";
 import { claude_use } from "./caps.js";
 import { dailyAct, wireHold, wireEnter } from "./daily/act.js";
 
@@ -184,7 +185,7 @@ document.addEventListener("click", async (e) => {
     const s = streak(S);
     S.best = Math.max(S.best, s);
     if (s && s % 7 === 0) {
-      S.freezes = Math.min(3, S.freezes + 1);
+      S.freezes = Math.min(freezeMax(), S.freezes + 1);
       setTimeout(() => toast("+1 streak freeze · 7 days straight"), 1100);
     }
     if (s >= 7) award("s7");

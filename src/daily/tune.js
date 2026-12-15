@@ -54,9 +54,9 @@ export const SHOP = [
   { id: "reroll", kind: "use", name: "boss re-roll (new name)", cost: 60 },
   { id: "t-mint", kind: "theme", name: "mint condition", cost: 150 },
   { id: "t-sunset", kind: "theme", name: "sunset arc", cost: 250 },
-  { id: "t-void", kind: "theme", name: "the void (neon)", cost: 400 },
+  { id: "t-void", kind: "theme", name: "the void (neon)", cost: 400, needs: "themes.premium" },
   { id: "s-frog", kind: "skin", name: "frog era", cost: 200 },
-  { id: "s-gold", kind: "skin", name: "gold standard", cost: 500 },
+  { id: "s-gold", kind: "skin", name: "gold standard", cost: 500, needs: "skins.premium" },
 ];
 
 export const THEMES = {
