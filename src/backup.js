@@ -8,26 +8,69 @@ import { toast } from "./juice.js";
 import { claude_use } from "./caps.js";
 import { render } from "./render/index.js";
 
-/** Download capability first, then clipboard, then a blob link. */
+// Where files go. A web page cannot pick a folder by itself, so:
+// 1. inside Claude, the downloads capability;
+// 2. where the browser has a save dialog (Chrome and Edge on desktop), "save as…" opening in
+//    Downloads. Its `id` makes the browser remember the folder you choose (say Downloads/stakes)
+//    for every later export and import;
+// 3. everywhere else (phones, Safari, Firefox), a normal download into Downloads;
+// 4. the clipboard only if even that fails.
+const PICK = { id: "stakes", startIn: "downloads" };
+const canPick = () => typeof window.showSaveFilePicker === "function" && window.top === window;
+
 async function deliver(filename, data, type, said) {
-  S.exported = today();
-  save();
+  const done = () => {
+    S.exported = today();
+    save();
+    render();
+  };
   const dl = await claude_use("downloads");
   try {
     if (dl) {
       await dl.save({ filename, data });
+      done();
       toast(said + " saved");
-      return;
+      return "claude";
     }
   } catch (e) {}
+  if (canPick()) {
+    try {
+      const ext = filename.slice(filename.lastIndexOf("."));
+      const h = await window.showSaveFilePicker({
+        ...PICK,
+        suggestedName: filename,
+        types: [{ description: said, accept: { [type]: [ext] } }],
+      });
+      const w = await h.createWritable();
+      await w.write(new Blob([data], { type }));
+      await w.close();
+      done();
+      toast(`${said} saved · ${h.name}`);
+      return "picker";
+    } catch (e) {
+      if (e && e.name === "AbortError") return "cancelled"; // the player closed the dialog
+    }
+  }
   try {
-    await navigator.clipboard.writeText(data);
-    toast(said + " copied");
-  } catch (e) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([data], { type }));
     a.download = filename;
+    document.body.append(a);
     a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    done();
+    toast(`${said} downloaded · ${filename}`);
+    return "download";
+  } catch (e) {}
+  try {
+    await navigator.clipboard.writeText(data);
+    done();
+    toast(said + " copied (download blocked here)");
+    return "clipboard";
+  } catch (e) {
+    toast("couldn't save the file here", true);
+    return "failed";
   }
 }
 
@@ -127,18 +170,42 @@ export function backupNudge() {
   return `backed up ${n} day${n > 1 ? "s" : ""} ago.`;
 }
 
-export async function importFile(input) {
-  const f = input.files[0];
-  if (!f) return;
+/** Restore from a backup's text. Returns true when it was a Stakes backup. */
+export function restore(text) {
   try {
-    const o = JSON.parse(await f.text());
+    const o = JSON.parse(text);
     if (!o || !o.days) throw 0;
     setS(norm(o));
     save();
     render();
     toast("backup restored");
+    return true;
   } catch (err) {
     toast("that file isn't a stakes backup", true);
+    return false;
   }
+}
+
+/** Import: the open dialog in the same remembered folder where there is one, else the file input. */
+export async function importPick() {
+  if (typeof window.showOpenFilePicker === "function" && window.top === window) {
+    try {
+      const [h] = await window.showOpenFilePicker({
+        ...PICK,
+        types: [{ description: "stakes backup", accept: { "application/json": [".json"] } }],
+      });
+      return restore(await (await h.getFile()).text());
+    } catch (e) {
+      if (e && e.name === "AbortError") return false;
+    }
+  }
+  document.getElementById("impF").click();
+  return false;
+}
+
+export async function importFile(input) {
+  const f = input.files[0];
+  if (!f) return;
+  restore(await f.text());
   input.value = "";
 }

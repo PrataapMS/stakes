@@ -38,7 +38,7 @@ import {
   setDigPass,
 } from "./excavation.js";
 import { openThread, threadCoach } from "./threads.js";
-import { exportJSON, exportMarkdown, importFile } from "./backup.js";
+import { exportJSON, exportMarkdown, importFile, importPick } from "./backup.js";
 import { claude_use } from "./caps.js";
 import { dailyAct, wireHold, wireEnter } from "./daily/act.js";
 
@@ -97,6 +97,7 @@ wireEnter(document.body);
 $("#expBtn").addEventListener("click", exportJSON);
 $("#expMd").addEventListener("click", exportMarkdown);
 $("#impF").addEventListener("change", (e) => importFile(e.target));
+$("#impBtn").addEventListener("click", importPick);
 
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-x]");

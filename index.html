@@ -1490,24 +1490,14 @@
         </div>
         <p class="lbl" id="syncL" style="margin: 12px 0 10px"></p>
         <div class="row">
-          <button id="expMd">export my writing (.md)</button
-          ><button id="expBtn">export backup</button
-          ><label
-            style="
-              display: inline-grid;
-              place-items: center;
-              min-height: 44px;
-              padding: 0 16px;
-              border-radius: 14px;
-              font-weight: 700;
-              cursor: pointer;
-              border: 2.5px solid var(--line);
-              background: var(--card);
-              box-shadow: 3px 3px 0 var(--line);
-            "
-            >import<input type="file" id="impF" accept="application/json" class="hide"
-          /></label>
+          <button id="expBtn">export backup</button><button id="impBtn">import backup</button
+          ><button id="expMd">export my writing (.md)</button
+          ><input type="file" id="impF" accept="application/json,.json" class="hide" />
         </div>
+        <p class="lbl" style="margin: 10px 0 0">
+          files land in your Downloads. on a computer, Chrome asks where to save: make a
+          <b>stakes</b> folder once and it opens there every time after, for import too.
+        </p>
       </section>
     </main>
 
