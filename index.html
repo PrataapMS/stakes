@@ -1118,6 +1118,38 @@
       </section>
       <section class="card" id="planCard"></section>
       <section class="card" id="gridCard"></section>
+      <style>
+        .heat {
+          width: 100%;
+          height: auto;
+          display: block;
+          color: var(--ink);
+        }
+        .weak {
+          margin-top: 12px;
+          padding: 10px 12px;
+          border: 2.5px solid var(--line);
+          border-radius: 14px;
+          background: var(--soft);
+          display: grid;
+          gap: 6px;
+          font-size: 14px;
+        }
+        .weak button {
+          justify-self: start;
+        }
+        .istat {
+          display: flex;
+          gap: 10px;
+          align-items: center;
+          padding: 8px 0;
+          border-top: 2px dashed var(--soft);
+        }
+        .istat small {
+          display: block;
+        }
+      </style>
+      <section class="card hide" id="insCard"></section>
     </main>
 
     <style>

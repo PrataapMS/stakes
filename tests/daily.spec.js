@@ -495,3 +495,46 @@ test("monthly reset check: the boss waits in the fog, then wears your bad ending
   await ctx2.close();
   expect(errors).toEqual([]);
 });
+
+test("insights: a year heatmap, the weakest habit with a fix, per-habit stats", async ({
+  page,
+}, info) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.addInitScript(clockScript(10));
+  await page.goto("/");
+  await onboard(page);
+  // Three weeks of history: the first two habits daily, the third one day in three.
+  await page.evaluate(() => {
+    const S = JSON.parse(localStorage.getItem("stakes.v1"));
+    const key = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const D = S.daily;
+    D.profile.since = key(21);
+    D.habits.forEach((h) => (h.created = key(21)));
+    for (let n = 1; n <= 21; n++) {
+      const c = (D.checks[key(n)] = {});
+      c[D.habits[0].id] = { s: "done", at: 1 };
+      c[D.habits[1].id] = { s: "done", at: 1 };
+      if (n % 3 === 0) c[D.habits[2].id] = { s: "done", at: 1 };
+    }
+    localStorage.setItem("stakes.v1", JSON.stringify(S));
+  });
+  await page.reload();
+  await page.click("nav.tabs [data-v=habits]");
+  const card = page.locator("#insCard");
+  await expect(card.locator("svg.heat rect")).toHaveCount(371);
+  await expect(card).toContainText("22 days tracked"); // 21 past days and today;
+  await expect(card.locator(".weak")).toContainText("weakest lately");
+  const S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  await expect(card.locator(".weak")).toContainText(S.daily.habits[2].name);
+  await expect(card.locator(".istat")).toHaveCount(3);
+  await expect(card.locator(".istat").first()).toContainText("21🔥 now");
+  await card.screenshot({ path: info.outputPath("insights.png") });
+  await card.locator(".weak [data-x=hEdit]").click();
+  await expect(page.locator("#sheet")).toContainText("save");
+  expect(errors).toEqual([]);
+});

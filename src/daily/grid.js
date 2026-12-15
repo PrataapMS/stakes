@@ -10,6 +10,7 @@ import { ring } from "./today.js";
 import { tasksOf, tasksHTML } from "./tasks.js";
 import { hk } from "./clock.js";
 import { cellOf, monthHabits } from "./csv.js";
+import { rInsights } from "./insightsCard.js";
 
 /** The month on show in the grid. */
 export const gridMonth = () => month || mk(hk());
@@ -141,7 +142,9 @@ export function rHabitsTab() {
   $("#habitsOff").classList.toggle("hide", on);
   $("#planCard").classList.toggle("hide", !on);
   $("#gridCard").classList.toggle("hide", !on);
+  $("#insCard").classList.toggle("hide", !on);
   if (!on) return;
   rPlanner();
   rGrid();
+  rInsights();
 }
