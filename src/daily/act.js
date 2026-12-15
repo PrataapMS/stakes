@@ -13,7 +13,7 @@ import { open, close, addXP, award, confetti, critPop, toast, sfx, buzz, seq } f
 import { render } from "../render/index.js";
 import { rPet, setLine } from "../pet.js";
 import { onboard } from "../flows.js";
-import { settle, dayStats, perfectOf, earn, bossFor, bossHp } from "./engine.js";
+import { settle, dayStats, perfectOf, earn, bossHp } from "./engine.js";
 import { T } from "./tune.js";
 import { SLIP, BOSS_HIT } from "./copy.js";
 import { habitXP } from "./today.js";
@@ -22,6 +22,7 @@ import { hk } from "./clock.js";
 import { editHabit, saveHabit, archiveHabit, restoreHabit } from "./editor.js";
 import { addTask, tickTask, delTask, moveTask, carry } from "./tasks.js";
 import { setMonth, selDay } from "./grid.js";
+import { spawnBoss } from "./boss.js";
 import { add } from "../dates.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
@@ -31,7 +32,7 @@ export function wakeDaily() {
   const D = S.daily;
   if (!D.on) return [];
   const ev = settle(S, hk());
-  bossFor(D, hk());
+  spawnBoss();
   if (!ev.length) return ev;
   save();
   const frz = ev.filter((e) => e.k === "freeze"),
@@ -65,7 +66,7 @@ function markDone(h, k, el) {
   const xp = habitXP(h);
   const coin = earn(D, k, T.coin.habit, "checkin");
   const m = mk(k),
-    b = bossFor(D, k);
+    b = spawnBoss();
   // State changes happen now; only the feedback is queued (seq), so nothing is lost on close.
   addXP(xp, (h.kind === "quit" ? "clean day" : "habit done") + (coin ? ` · +${coin} coin` : ""));
   const beats = [() => {}];

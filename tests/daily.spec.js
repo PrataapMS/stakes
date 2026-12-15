@@ -238,3 +238,30 @@ test("habits tab: grid, and the planner logs a past day late for no reward", asy
   await expect(p2.locator("#planCard")).toContainText("dentist");
   await ctx2.close();
 });
+
+test("monthly boss: takes damage on Today; a survivor comes back as a rematch", async ({
+  page,
+}) => {
+  await page.addInitScript(clockScript(10));
+  await page.goto("/");
+  await onboard(page);
+  await expect(page.locator("#hbossCard")).toContainText("monthly boss");
+  const hp0 = await page.locator("#hbossCard").innerText();
+  await page.locator("#hlist .hb").nth(0).click();
+  await expect(page.locator("#hbossCard")).toContainText("−1 today");
+  expect(await page.locator("#hbossCard").innerText()).not.toBe(hp0);
+
+  await page.evaluate(() => {
+    const S = JSON.parse(localStorage.getItem("stakes.v1"));
+    const m = Object.keys(S.daily.bosses)[0];
+    const [y, mo] = m.split("-").map(Number);
+    const prev = mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`;
+    S.daily.bosses = {
+      [prev]: { name: "captain later", max: 60, heal: 0, dead: null, at: prev + "-01" },
+    };
+    localStorage.setItem("stakes.v1", JSON.stringify(S));
+  });
+  await page.reload();
+  await expect(page.locator("#hbossCard")).toContainText("REMATCH");
+  await expect(page.locator("#hbossCard")).toContainText("captain later");
+});
