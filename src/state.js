@@ -5,11 +5,12 @@
 // blank(); norm() merges a loaded save over blank(), so old backups keep opening.
 
 import { today, add } from "./dates.js";
+import { D0 } from "./daily/engine.js";
 
 export const KEY = "stakes.v1";
 
 export const blank = () => ({
-  v: 3,
+  v: 4,
   created: today(),
   setup: {
     done: false,
@@ -42,6 +43,7 @@ export const blank = () => ({
   sound: true,
   sides: 0,
   crit: 0,
+  daily: D0(),
 });
 
 export let S = blank();
@@ -62,7 +64,14 @@ export function norm(o) {
   // v2 -> v3: one undated excavation became a list of dated passes.
   if (s.exc.done && !s.exc.passes.length)
     s.exc.passes = [{ at: s.exc.done, answers: { ...s.exc.answers } }];
-  s.v = 3;
+  // v3 -> v4: daily habits. Older saves simply gain an empty, switched-off S.daily.
+  const d0 = D0(),
+    od = o.daily || {};
+  s.daily = Object.assign(d0, od);
+  s.daily.profile = Object.assign(D0().profile, od.profile || {});
+  s.daily.inv = Object.assign(D0().inv, od.inv || {});
+  s.daily.urges = Object.assign(D0().urges, od.urges || {});
+  s.v = 4;
   return s;
 }
 

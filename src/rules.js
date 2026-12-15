@@ -4,6 +4,7 @@
 
 import { TITLES, STK, CARDS, RAR } from "./data.js";
 import { add, pk, today, hour } from "./dates.js";
+import { streakAt, counts } from "./daily/engine.js";
 
 /** Level curve: level 1 costs 100 aura, each level after costs 100 + 60 x level. */
 export function lvlOf(xp) {
@@ -28,17 +29,12 @@ export const lastClosed = (S) =>
     .sort()
     .pop();
 
-/** Consecutive closed-or-frozen days ending today (or yesterday, if today is still open). */
-export function streak(S, t = today()) {
-  let k = t,
-    n = 0;
-  if (!closed(S, k)) k = add(k, -1);
-  while (closed(S, k) || S.frozen.includes(k)) {
-    n++;
-    k = add(k, -1);
-  }
-  return n;
-}
+/**
+ * Consecutive counted days ending today (or yesterday, if today does not count yet).
+ * A day counts when it was closed, frozen, or its habits passed (SPEC §3.3).
+ */
+export const streak = (S, t = today()) => streakAt(S, t);
+export { counts };
 
 /** Today's vibe meter, 0..1: quests 45%, first three reality checks 25%, close 30%. */
 export function progress(d) {

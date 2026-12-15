@@ -22,3 +22,21 @@ export const fmt = (k) =>
   pk(k)
     .toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })
     .toLowerCase();
+
+/** The habit day: before `start` o'clock it is still yesterday (1 a.m. counts as last night). */
+export const hday = (start = 0, d = new Date()) => {
+  const x = new Date(d);
+  x.setHours(x.getHours() - start);
+  return dk(x);
+};
+/** Month key "YYYY-MM" of a day key. */
+export const mk = (k) => k.slice(0, 7);
+/** Week key: the Monday on or before a day key. */
+export const wk = (k) => add(k, -((pk(k).getDay() + 6) % 7));
+/** Days between two keys, b − a. */
+export const diff = (a, b) => Math.round((pk(b) - pk(a)) / 864e5);
+/** Last day key of the month a day key is in. */
+export const monthEnd = (k) => {
+  const d = pk(k);
+  return dk(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+};
