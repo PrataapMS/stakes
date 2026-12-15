@@ -3,15 +3,18 @@
 # GitHub Pages is the sandbox: every push to main that passes deploys its staged build there,
 # so work in progress can be watched on a phone.
 #
-# Netlify is production. Nothing reaches it on push: run this workflow by hand on main
-# (Actions → Deploy → Run workflow), which is the approval, done only for a major version.
-# That run verifies again and deploys that exact staged build to Netlify (and to Pages).
-# Netlify's own Git builds are off (see netlify.toml).
+# Netlify is production, for major versions only. Nothing reaches it on push: run this workflow
+# by hand on main (Actions → Deploy → Run workflow); the "production" environment then waits for
+# the owner's approval (required reviewer, main only) before the Netlify job starts. That run
+# verifies again and deploys that exact staged build to Netlify (and to Pages). Netlify's own Git
+# builds are off (see netlify.toml).
+#
+# Repo rules (set in GitHub, not here): main and v* tags can only be changed directly by an admin;
+# everyone else needs a PR that passes "Check, test, stage" and gets the code owner's approval.
+# Workflows from outside contributors need approval to run.
 #
 # Secrets: NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID are repository secrets, exposed only to the
-# single Netlify step. Pushes and PRs (including forks) never reach that step. The "production"
-# environment has no protection rules (not available for private repos on the free plan); it
-# records deploy history.
+# single Netlify step. Pushes and PRs (including forks) never reach that step.
 name: Deploy
 
 on:

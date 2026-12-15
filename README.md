@@ -180,13 +180,18 @@ into `dist/`.
 
 - **GitHub Pages is the sandbox.** Every push to `main` that passes deploys its `dist/` there, so
   work in progress can be tried on a phone. One-time setup: repo settings → Pages → Source:
-  **GitHub Actions** (Pages on a private repo needs a paid GitHub plan). Pages can't set
+  **GitHub Actions** (done; the repo is public). Pages can't set
   `Cache-Control`, so a new `sw.js` can take up to 10 minutes to reach phones there.
 - **Netlify is production**, deployed only by hand for a major version: Actions → Deploy → Run
-  workflow on `main`. That run checks and tests again, publishes its `dist/` to Netlify (and Pages)
-  and checks the live `sw.js`. Netlify's own Git builds are off in `netlify.toml`. One-time setup:
-  add `NETLIFY_AUTH_TOKEN` (a Netlify personal access token) and `NETLIFY_SITE_ID` (the existing
-  site, so saves on its URL carry over) as repository secrets.
+  workflow on `main`, then approve the `production` deployment. That run checks and tests again,
+  publishes its `dist/` to Netlify (and Pages) and checks the live `sw.js`. Netlify's own Git
+  builds are off in `netlify.toml`. One-time setup: add `NETLIFY_AUTH_TOKEN` (a Netlify personal
+  access token) and `NETLIFY_SITE_ID` (the existing site, so saves on its URL carry over) as
+  repository secrets.
+- **Who can change what.** `main` and `v*` tags can only be changed directly by the repo admin;
+  anyone else needs a pull request that passes the checks and gets the code owner's review
+  ([`.github/CODEOWNERS`](.github/CODEOWNERS)). The `production` environment needs the owner's
+  approval and deploys only from `main`. Secret scanning with push protection is on.
 
 The two URLs are separate origins: a save made on one does not appear on the other; move it with
 export backup and import.
