@@ -576,6 +576,36 @@
       </style>
       <section class="card boss hide" id="hbossCard"></section>
       <section class="card hide" id="taskCard"></section>
+      <style>
+        .bty {
+          display: flex;
+          gap: 10px;
+          align-items: center;
+          padding: 8px 0;
+          border-top: 2px dashed var(--soft);
+        }
+        .bty.got {
+          opacity: 0.6;
+        }
+        .bty small {
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          font-size: 11px;
+        }
+        .bbar {
+          height: 8px;
+          border-radius: 6px;
+          border: 2px solid var(--line);
+          overflow: hidden;
+          margin-top: 4px;
+        }
+        .bbar i {
+          display: block;
+          height: 100%;
+          background: var(--sun);
+        }
+      </style>
+      <section class="card hide" id="bountyCard"></section>
       <div id="chestCard"></div>
       <div id="letterCard"></div>
 

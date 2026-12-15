@@ -13,6 +13,7 @@ import { rHabits, rHeartsCoins, rInvite } from "../daily/today.js";
 import { rTasks } from "../daily/tasks.js";
 import { rHabitsTab } from "../daily/grid.js";
 import { rBossH } from "../daily/boss.js";
+import { rBounties } from "../daily/bountyCard.js";
 import { S } from "../state.js";
 
 export function render() {
@@ -25,6 +26,7 @@ export function render() {
   rHabits();
   rBossH();
   rTasks();
+  rBounties();
   rHabitsTab();
   rChest();
   rLetter();

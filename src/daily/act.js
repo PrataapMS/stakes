@@ -23,6 +23,7 @@ import { editHabit, saveHabit, archiveHabit, restoreHabit } from "./editor.js";
 import { addTask, tickTask, delTask, moveTask, carry } from "./tasks.js";
 import { setMonth, selDay } from "./grid.js";
 import { spawnBoss } from "./boss.js";
+import { claim } from "./bounty.js";
 import { add } from "../dates.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
@@ -230,6 +231,16 @@ export async function dailyAct(x, b) {
     // Logging a value at or over the target counts as done.
     if (h.target && e.v >= h.target.v && e.s !== "done") markDone(h, k, null);
     close();
+    after();
+    return true;
+  }
+  if (x === "bClaim") {
+    const n = claim(S, b.dataset.pk, b.dataset.key, hk(), earn);
+    if (n) {
+      sfx.coin();
+      confetti(30);
+      toast(`+${n} coins · bounty claimed`);
+    }
     after();
     return true;
   }

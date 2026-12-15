@@ -265,3 +265,28 @@ test("monthly boss: takes damage on Today; a survivor comes back as a rematch", 
   await expect(page.locator("#hbossCard")).toContainText("REMATCH");
   await expect(page.locator("#hbossCard")).toContainText("captain later");
 });
+
+test("bounties: six on Today; a finished one is claimed once for coins", async ({ page }) => {
+  await page.addInitScript(clockScript(10));
+  await page.goto("/");
+  await onboard(page);
+  await expect(page.locator("#bountyCard .bty")).toHaveCount(6);
+  for (let i = 0; i < 3; i++) await page.locator("#hlist .hb").nth(i).click();
+  await page.fill("#tIn", "one thing");
+  await page.press("#tIn", "Enter");
+  await page.click("#tlist [data-x=tTick]");
+  // 3 habits before noon, perfect day, tasks cleared, before the reminder: every daily is done
+  const claim = page.locator("#bountyCard [data-x=bClaim]");
+  await expect(claim.first()).toBeVisible();
+  const n = await claim.count();
+  expect(n).toBeGreaterThanOrEqual(3);
+  const c0 = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("stakes.v1")).daily.ledger.reduce((a, e) => a + e.n, 0),
+  );
+  await claim.first().click();
+  await expect(page.locator("#bountyCard [data-x=bClaim]")).toHaveCount(n - 1);
+  const c1 = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("stakes.v1")).daily.ledger.reduce((a, e) => a + e.n, 0),
+  );
+  expect(c1).toBeGreaterThan(c0);
+});
