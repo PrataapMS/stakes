@@ -4,26 +4,86 @@
 
 # Stakes
 
-**You already know what the bad ending looks like. This is a game about not getting it.**
+**A habit tracker that plays like a game, and a life reset that keeps score.**
 
-Write the life you refuse. Write the one you want. Pick one project and call it a boss.
-Then spend thirty days proving which version of you is real.
+Tick your habits in ten seconds a day, beat a monthly boss with them, and keep a streak, a pet and
+a pile of loot alive. When you're ready for the deep end, write the life you refuse, the one you
+want, and spend thirty days proving which version of you is real.
 
+[![checks](https://github.com/PrataapMS/stakes/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/PrataapMS/stakes/actions/workflows/deploy.yml)
 [![PWA](https://img.shields.io/badge/PWA-installable-c6ff3d?style=flat-square&labelColor=141217)](https://prataapms.github.io/stakes/)
+[![offline](https://img.shields.io/badge/works-offline-3ddc97?style=flat-square&labelColor=141217)](#your-data)
 [![no build step](https://img.shields.io/badge/build%20step-none-ff4fa3?style=flat-square&labelColor=141217)](#how-it-is-built)
-[![tests](https://img.shields.io/badge/tests-27-4d7cff?style=flat-square&labelColor=141217)](#tests)
+[![board](https://img.shields.io/badge/project-board-4d7cff?style=flat-square&labelColor=141217)](https://github.com/users/PrataapMS/projects/5)
 [![licence](https://img.shields.io/badge/licence-MIT-ffd23f?style=flat-square&labelColor=141217)](LICENSE)
 
-**[▸ play it](https://prataapms.github.io/stakes/)** · [the loop](#the-loop) · [what is in the box](#what-is-in-the-box) · [how it is built](#how-it-is-built)
+**[▸ try it (sandbox)](https://prataapms.github.io/stakes/)** · [get started](#get-started) ·
+[daily habits](#daily-habits) · [the reset](#the-reset) · [how it is built](#how-it-is-built) ·
+[contribute](#contribute) · [roadmap](https://github.com/users/PrataapMS/projects/5)
 
 </div>
 
 ---
 
-## The loop
+## Get started
 
-A day in Stakes is five minutes of attention, spread across the day, that adds up to a record you
-cannot argue with.
+**On your phone.** Open **[prataapms.github.io/stakes](https://prataapms.github.io/stakes/)** in
+Chrome → menu → **Install app**. Three questions and you're on day 1. No account, nothing to sign.
+That URL is the sandbox: it carries the latest build from `main`, so expect new things (and the
+odd rough edge). Back up from **lore → settings** if your streak matters to you.
+
+**On your laptop.** Node 18+ and nothing else.
+
+```bash
+git clone https://github.com/PrataapMS/stakes.git && cd stakes
+npm install
+npx playwright install chromium   # once, for the browser tests
+npm run dev                        # http://localhost:5173
+npm test                           # unit tests, then Playwright on a Pixel 7 (light + dark)
+```
+
+On a phone on the same Wi-Fi: `http://<laptop-ip>:5173`. Installing and the service worker need
+HTTPS, so try those on the deployed site.
+
+## Daily habits
+
+The part you open every day. A full check-in takes under ten seconds.
+
+**Three taps to a starter set.** What are you levelling up (body, mind, money & career,
+discipline, peace: pick two)? Where are you at (fresh start, bouncing back, already locked in)?
+When does your day start? You get 3–6 starter habits sized to your answers, a pass threshold,
+hearts, a day boundary (1 a.m. still counts as last night) and your first monthly boss. Switch
+off anything that isn't you; edit everything later.
+
+**Today.** Tap a habit and it's done. Hold it (or tap ⋯) to skip without penalty, log a value
+against its target, add a note, or mark a quit habit as slipped (logged honestly, never shamed).
+Below it: one-off tasks with a ring and one-tap carry-over, the monthly boss, and bounties.
+
+**The game around it.**
+
+| Thing         | How it works                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------- |
+| aura & levels | 10 × difficulty per habit, 15 for a clean day on a quit habit, +25 for a perfect day, × a combo of up to 1.5   |
+| streak        | a day counts when its habits meet your threshold (50 / 60 / 80%); days with nothing scheduled don't break it   |
+| freezes       | a missed day spends one automatically, but only when there is a streak worth saving                            |
+| hearts        | a missed day without a freeze costs one; a perfect day gives one back. At zero: comeback mode, never lost aura |
+| monthly boss  | HP = this month's scheduled check-ins × your share. Every check-in is a hit, a perfect day crits for 3         |
+| bounties      | 3 daily, 2 weekly, 1 monthly challenge, the same all day, claimed once for coins                               |
+| ghost rival   | your best week so far. The planner says how far ahead or behind it you are; beating it pays                    |
+
+Aura, coins and boss damage are paid **once per habit per day**. Un-ticking never refunds,
+re-ticking never pays again, and logging an older day keeps the record honest but pays nothing.
+
+**Habits tab.** A planner (a week of day rings, and a day board where you plan tasks ahead or log
+a past day late) and the monthly grid: habit rows by day columns, month % and streak per habit,
+done and missed per day, and a daily % line against your threshold.
+
+## The reset
+
+The deep end, there whenever you want it (the app offers it on day 3). Write the life you refuse
+(the bad ending) and the one you want (the good ending), pick one one-month project and call it a
+boss. It adds a second daily loop: five minutes of attention, spread across the day, that adds up
+to a record you cannot argue with. Its streak and aura are the same ones your habits feed.
 
 | When     | What                                                                                               |
 | -------- | -------------------------------------------------------------------------------------------------- |
@@ -40,7 +100,7 @@ cannot argue with.
 Clear every quest, answer three checks and close the day and you get a **perfect day**: a chest,
 which opens tomorrow, because you have to come back for it.
 
-## What is in the box
+### What is in the box
 
 **The build.** The bad ending and the good ending, in your words, on the screen that matters.
 Plus an identity, a named enemy, a one-year mission and the rules you wrote for yourself.
@@ -78,35 +138,24 @@ not shown first. Loss aversion and random rewards are the design; deception is n
 
 ## Your data
 
-It is yours and it stays on your device. `localStorage`, one key, no account, no analytics, no
+It is yours and it stays on your device: `localStorage`, one key, no account, no analytics, no
 network calls at runtime. Inside Claude it also syncs to a private per-user document; everywhere
-else there is no server to sync to and the app says so plainly.
+else there is no server, and the app says so plainly.
 
-Two exports in **lore → settings**:
+Three buttons in **lore → settings**:
 
-- **export backup** → `stakes-backup-<date>.json`, the whole state, what import reads.
+- **export backup** → `stakes-backup-<date>.json`, everything (habits included). This is what
+  import reads.
+- **import backup** → restores one.
 - **export my writing** → `stakes-<date>.md`, every question and answer as readable markdown, so
   your writing outlives the app.
 
-After a week without an export, the settings card asks for a fresh one. That is the entire
-reminder system.
+Files land in **Downloads**. On a computer, Chrome and Edge ask where to save: make a `stakes`
+folder once and they open there every time after, for import too. After a week without a backup,
+the settings card asks for a fresh one. That is the entire reminder system.
 
-## Quick start
-
-Node 18+. Nothing else.
-
-```bash
-npm install
-npx playwright install chromium   # once, for the e2e tests
-npm run dev                        # http://localhost:5173
-npm test                           # 11 unit + 16 e2e
-```
-
-On your phone over the same Wi-Fi: `http://<laptop-ip>:5173`. Installing and the service worker
-need HTTPS, so test that on the deployed site.
-
-> **Moving progress between sites.** `localStorage` is per origin, so `localhost` and the deployed
-> URL start out as separate saves. **lore → settings → export backup** on one, **import** on the other.
+> `localStorage` is per site, so `localhost`, the sandbox and production start as separate saves.
+> Export on one, import on the other.
 
 ## How it is built
 
@@ -117,18 +166,28 @@ edit is what the browser runs.
 stakes/
 ├── index.html              # all markup + CSS, one <style> block per section, in screen order
 ├── src/
-│   ├── main.js             # boot: load, render, observers, service worker, sync
-│   ├── state.js            # S, blank/norm/load/save, the stakes.v1 key
-│   ├── rules.js            # pure game rules — levels, streaks, mood, loot. Unit-tested.
+│   ├── main.js             # boot: load, settle habit days, render, service worker, sync
+│   ├── state.js            # S, blank/norm/load/save, the stakes.v1 key, migrations
+│   ├── rules.js            # pure reset rules: levels, the shared streak, mood, loot. Unit-tested
 │   ├── events.js           # every listener; one delegated data-x click handler
-│   ├── render/             # one module per tab + index.js, which calls every r*()
+│   ├── daily/              # daily habits
+│   │   ├── engine.js       #   pure: schedule, day stats, settle(), hearts, boss, ghost
+│   │   ├── tune.js         #   every habit number in one place
+│   │   ├── packs.js        #   starter packs + the onboarding generator (pure)
+│   │   ├── bounty.js       #   seeded bounties (pure)
+│   │   ├── act.js          #   habit actions; events.js hands it every data-x first
+│   │   └── today.js grid.js tasks.js boss.js bountyCard.js editor.js onboard.js copy.js clock.js
+│   ├── render/             # one module per reset tab + index.js, which calls every r*()
 │   ├── data.js dates.js util.js svg.js juice.js caps.js
 │   └── pet.js boss.js loot.js letter.js story.js flows.js excavation.js threads.js backup.js
 ├── sw.js                   # cache-first app shell, refreshed in the background
+├── tools/                  # syntax check; stage.mjs copies the shipped files into dist/
 └── tests/
-    ├── unit/               # node --test over rules.js
-    ├── smoke.spec.js       # perfect day → chest; missed day → freeze
-    └── reading.spec.js     # threads, echo, the dig, redo diff, markdown, v2 → v3
+    ├── unit/               # node --test: rules, the habit engine, packs (all 135 answers), bounties
+    ├── daily.spec.js       # onboarding → perfect day, settling missed days, grid, tasks, boss, bounties
+    ├── backup.spec.js      # save dialog vs download, import round trip
+    ├── smoke.spec.js       # perfect reset day → chest; missed day → freeze
+    └── reading.spec.js     # threads, echo, the dig, redo diff, markdown, old saves
 ```
 
 Invariants, in order of how much it hurts to break them:
@@ -138,8 +197,9 @@ Invariants, in order of how much it hurts to break them:
 2. Day keys come from `dk()`, the local calendar. Never `toISOString()` — it would roll the day
    over at the wrong midnight for most of the planet.
 3. Anything from the user or from storage reaches HTML through `esc()` or `textContent`.
-4. Aura is paid once per action (the `x` flag on quests, `patDay`, `perfect`, `exc` passes).
-   No change may let anyone farm it by toggling.
+4. Aura is paid once per action (the `x` flag on quests and check-ins, `patDay`, `perfect`,
+   `D.perf`, `exc` passes). Boss HP is derived from check-ins. No change may let anyone farm by
+   toggling.
 5. Every Claude capability goes through `claude_use()`, and a `null` result hides the feature
    quietly. The app is whole with `window.claude` absent.
 6. No dark patterns that deceive. Loss aversion and random rewards are fine and intended.
@@ -163,14 +223,36 @@ A new screen needs an `r*()` called from `render/index.js`. A new action needs a
 
 ## Tests
 
-Twenty-seven, and they must pass before any commit.
+They must pass before any commit, and CI runs them on every push and pull request.
 
-`rules.js` is pure — state in, answer out, no DOM — so the whole rulebook runs under `node --test`:
-the level curve, streaks bridged by freezes, the vibe meter's weights, the order moods win in, the
-perfect-day checklist, and the loot table over 20 000 seeded rolls.
+The rules are pure (state and the day in, answer out, no DOM, no clock), so they run under
+`node --test`: the level curve, the shared streak with freezes and neutral days, `settle()` over 1,
+3 and 40 missed days and run twice, freeze before heart, comeback mode, the combo, coins against
+the ledger, a full simulated boss month, all 135 onboarding answers, seeded bounties, and the loot
+table over 20 000 rolls.
 
 The browser tests freeze the clock and copy `localStorage` between contexts to play the next day,
-which is how a chest earned tonight is opened tomorrow inside one test.
+which is how a chest earned tonight opens tomorrow and three days away settle in order, inside one
+test.
+
+## Contribute
+
+Work is tracked on the **[Stakes v2 project board](https://github.com/users/PrataapMS/projects/5)**:
+one issue per task, labelled by phase (`phase 1` … `phase 5`, `repo`), moved through Todo → In
+Progress → Done. Issues marked `owner task` need the maintainer (accounts, people); `blocked` ones
+wait on a decision.
+
+- **Commit names start with the issue number**: `#15 Add bounties: seeded daily, weekly and
+monthly challenges`. The commit that finishes a task ends its message with `Closes #15`.
+- Small commits. `npm run check` and `npm test` pass before each one. New game numbers go in
+  `src/daily/tune.js` (or `rules.js`) in the same commit.
+- `main` is protected: outside the maintainer, changes land through a pull request that passes the
+  checks and gets the code owner's review. Workflows from first-time contributors wait for
+  approval.
+- Copy is lowercase, warm and a little unhinged, never shaming. Read the invariants above before
+  touching storage, dates or rewards.
+
+Found a security problem? Report it privately from the repo's **Security** tab.
 
 ## Deploy
 
@@ -179,9 +261,8 @@ Every push and PR runs the checks and tests, and `tools/stage.mjs` copies only t
 into `dist/`.
 
 - **GitHub Pages is the sandbox.** Every push to `main` that passes deploys its `dist/` there, so
-  work in progress can be tried on a phone. One-time setup: repo settings → Pages → Source:
-  **GitHub Actions** (done; the repo is public). Pages can't set
-  `Cache-Control`, so a new `sw.js` can take up to 10 minutes to reach phones there.
+  work in progress can be tried on a phone: [prataapms.github.io/stakes](https://prataapms.github.io/stakes/).
+  Pages can't set `Cache-Control`, so a new `sw.js` can take up to 10 minutes to reach phones.
 - **Netlify is production**, deployed only by hand for a major version: Actions → Deploy → Run
   workflow on `main`, then approve the `production` deployment. That run checks and tests again,
   publishes its `dist/` to Netlify (and Pages) and checks the live `sw.js`. Netlify's own Git
@@ -193,13 +274,19 @@ into `dist/`.
   ([`.github/CODEOWNERS`](.github/CODEOWNERS)). The `production` environment needs the owner's
   approval and deploys only from `main`. Secret scanning with push protection is on.
 
-The two URLs are separate origins: a save made on one does not appear on the other; move it with
-export backup and import.
-
-Then open the HTTPS URL in Chrome → menu → **Install app**.
-
 **Whenever a shipped file changes, bump the cache name in `sw.js`** (`stakes-v3` → `stakes-v4`), or
 installed phones keep serving the old shell until their next background refresh.
+
+## Roadmap
+
+Phases from the v2 plan, each an issue on the [board](https://github.com/users/PrataapMS/projects/5):
+
+1. **Core and daily habits**: engine, onboarding, Today, editor, tasks, planner, grid. Mostly done.
+2. **Game layer**: monthly boss, bounties, shop, badges, urge button, streak-at-risk reminders.
+3. **Depth**: reset → habits, insights, weekly review, Wrapped cards, ghost rival.
+4. **Android**: Capacitor wrapper, Play closed test, F-Droid and IzzyOnDroid.
+5. **Paid, later**: a one-time Pro unlock for cosmetics; a subscription only for things that cost
+   money every month (an AI coach, encrypted sync). No ads, no bought coins, ever.
 
 ## Licence
 
