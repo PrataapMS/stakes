@@ -1,0 +1,134 @@
+# Every push to main and every PR runs the checks and tests and stages the shipped files.
+# Nothing deploys on push. To deploy, run this workflow by hand on main (Actions → Deploy →
+# Run workflow): that run is the approval. It verifies again, then deploys that exact staged build
+# to Netlify. Netlify's own Git builds are off (see netlify.toml).
+#
+# Secrets: NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID are repository secrets, exposed only to the
+# single deploy step. Pushes and PRs (including forks) never reach that step. The "production"
+# environment has no protection rules (not available for private repos on the free plan); it
+# records deploy history.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "LICENSE"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push cancels an older check run on the same branch. Deploys never cancel each other
+# and are never cancelled by a push.
+concurrency:
+  group: deploy-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  NETLIFY_CLI: netlify-cli@27.23.0
+
+jobs:
+  verify:
+    name: Check, test, stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+
+      # Invariant 8: a change to any shipped file must come with a new cache name in sw.js.
+      - name: Service worker cache name bumped
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "::warning::No base commit to compare against, skipping"; exit 0
+          fi
+          changed=$(git diff --name-only "$BASE" HEAD -- index.html manifest.webmanifest 'icon*' src sw.js)
+          [ -z "$changed" ] && { echo "No shipped files changed"; exit 0; }
+          if git diff "$BASE" HEAD -- sw.js | grep -qE '^[-+]const C = '; then
+            echo "Cache name changed"; exit 0
+          fi
+          echo "::error file=sw.js::Shipped files changed but the cache name in sw.js did not:"
+          echo "$changed"; exit 1
+
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+      - run: node tools/stage.mjs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          retention-days: 30
+
+  deploy:
+    name: Deploy to production
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      # Only netlify.toml is needed from the repo (headers, Git builds off); the site is the artifact.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: netlify.toml
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Deploy
+        id: deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          MESSAGE: ${{ github.event.head_commit.message || 'manual run' }}
+        run: |
+          [ -n "$NETLIFY_AUTH_TOKEN" ] || { echo "::error::Secret NETLIFY_AUTH_TOKEN is not set in the repository secrets"; exit 1; }
+          [ -n "$NETLIFY_SITE_ID" ] || { echo "::error::Secret NETLIFY_SITE_ID is not set in the repository secrets"; exit 1; }
+          npx -y "$NETLIFY_CLI" deploy --prod --no-build --dir dist --json \
+            --message "${GITHUB_SHA::7} ${MESSAGE%%$'\n'*}" > "$RUNNER_TEMP/deploy.json"
+          url=$(jq -r .url "$RUNNER_TEMP/deploy.json")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # The live sw.js must carry this build's cache name and must not be cached by the CDN.
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          want=$(grep -oE '^const C = "[^"]+"' dist/sw.js)
+          curl -fsS --retry 3 "$URL/sw.js" | grep -qF "$want" || { echo "::error::Live sw.js is not $want"; exit 1; }
+          curl -fsSI "$URL/sw.js" | grep -qi '^cache-control: no-cache' || { echo "::error::sw.js is missing Cache-Control: no-cache"; exit 1; }
+          curl -fsS -o /dev/null "$URL/src/main.js"
+          echo "$want live at $URL"

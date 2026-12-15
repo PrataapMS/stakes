@@ -174,8 +174,16 @@ which is how a chest earned tonight is opened tomorrow inside one test.
 
 ## Deploy
 
-GitHub Pages serves `main` from the repo root; `netlify.toml` is still here if you prefer Netlify
-(publish `.`, no build command). Then open the HTTPS URL in Chrome → menu → **Install app**.
+Netlify, from GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). Every
+push and PR runs the checks and tests, and `tools/stage.mjs` copies only the shipped files into
+`dist/`. Nothing deploys on push: to deploy, run the workflow by hand on `main` (Actions → Deploy
+→ Run workflow). That run checks and tests again, publishes its `dist/` and checks the live
+`sw.js`. Netlify's own Git builds are off in `netlify.toml`.
+
+One-time setup: add `NETLIFY_AUTH_TOKEN` (a Netlify personal access token) and `NETLIFY_SITE_ID`
+(the existing site, so saves on its URL carry over) as repository secrets.
+
+Then open the HTTPS URL in Chrome → menu → **Install app**.
 
 **Whenever a shipped file changes, bump the cache name in `sw.js`** (`stakes-v3` → `stakes-v4`), or
 installed phones keep serving the old shell until their next background refresh.

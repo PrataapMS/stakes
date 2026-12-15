@@ -1,6 +1,8 @@
 [build]
   publish = "."
   command = ""
+  # Never build from Git pushes; production deploys run from .github/workflows/deploy.yml.
+  ignore = "exit 0"
 
 # The service worker and manifest must never be cached by the CDN, or updates won't reach phones.
 [[headers]]
