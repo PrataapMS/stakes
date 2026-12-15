@@ -13,9 +13,9 @@
     "check": "node tools/syntax-check.mjs && prettier --check \"**/*.{js,html}\" --print-width 100"
   },
   "devDependencies": {
-    "@playwright/test": "1.48.2",
+    "@playwright/test": "1.66.0",
     "prettier": "3.3.3",
-    "serve": "14.2.4"
+    "serve": "14.2.8"
   },
   "license": "MIT"
 }
