@@ -535,6 +535,42 @@
         }
       </style>
       <section class="card hab hide" id="habitCard"></section>
+      <style>
+        .trow {
+          display: flex;
+          gap: 8px;
+          align-items: center;
+          padding: 6px 0;
+          border-top: 2px dashed var(--soft);
+        }
+        .trow:first-child {
+          border-top: 0;
+        }
+        .trow.done .sp {
+          text-decoration: line-through;
+          color: var(--mute);
+        }
+        .trow .tick {
+          width: 44px;
+          padding: 0;
+          flex: none;
+        }
+        .trow .tick.on {
+          background: var(--mint);
+          color: var(--on);
+        }
+        .tmini {
+          width: 44px;
+          padding: 0;
+          flex: none;
+          box-shadow: none;
+          border-width: 2px;
+        }
+        .tmini:disabled {
+          opacity: 0.3;
+        }
+      </style>
+      <section class="card hide" id="taskCard"></section>
       <div id="chestCard"></div>
       <div id="letterCard"></div>
 

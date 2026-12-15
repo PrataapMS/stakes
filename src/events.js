@@ -40,7 +40,7 @@ import {
 import { openThread, threadCoach } from "./threads.js";
 import { exportJSON, exportMarkdown, importFile } from "./backup.js";
 import { claude_use } from "./caps.js";
-import { dailyAct, wireHold } from "./daily/act.js";
+import { dailyAct, wireHold, wireEnter } from "./daily/act.js";
 
 document.querySelectorAll("nav.tabs button").forEach((b) =>
   b.addEventListener("click", () => {
@@ -93,6 +93,7 @@ $("#ideaAdd").addEventListener("click", () => {
   render();
 });
 wireHold($("#habitCard"));
+wireEnter(document.body);
 $("#expBtn").addEventListener("click", exportJSON);
 $("#expMd").addEventListener("click", exportMarkdown);
 $("#impF").addEventListener("change", (e) => importFile(e.target));

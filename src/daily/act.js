@@ -20,6 +20,7 @@ import { habitXP } from "./today.js";
 import { startOnboarding, obAct } from "./onboard.js";
 import { hk } from "./clock.js";
 import { editHabit, saveHabit, archiveHabit, restoreHabit } from "./editor.js";
+import { addTask, tickTask, delTask, moveTask, carry } from "./tasks.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
 
@@ -213,6 +214,29 @@ export async function dailyAct(x, b) {
     after();
     return true;
   }
+  if (x === "tAdd") {
+    const inp = b.parentElement.querySelector("input");
+    if (addTask(b.dataset.k, inp.value)) {
+      inp.value = "";
+      after();
+      document.getElementById(inp.id)?.focus();
+    }
+    return true;
+  }
+  if (x === "tTick" || x === "tDel" || x === "tMove") {
+    const k = b.dataset.k,
+      id = b.dataset.id;
+    if (x === "tTick") tickTask(k, id);
+    if (x === "tDel") delTask(k, id);
+    if (x === "tMove") moveTask(k, id, +b.dataset.d);
+    after();
+    return true;
+  }
+  if (x === "tCarry") {
+    carry(hk());
+    after();
+    return true;
+  }
   if (x === "hAdd" || x === "hEdit") {
     editHabit(x === "hEdit" ? b.dataset.id : null);
     return true;
@@ -260,6 +284,18 @@ export function after() {
   save();
   render();
   rPet();
+}
+
+/** Enter in a task input presses its add button. */
+export function wireEnter(el) {
+  el.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+    const btn = e.target.parentElement.querySelector("[data-x=tAdd]");
+    if (btn) {
+      e.preventDefault();
+      btn.click();
+    }
+  });
 }
 
 /** Long press on a habit row opens its sheet; the click that follows is swallowed. */

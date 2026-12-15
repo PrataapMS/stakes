@@ -43,6 +43,7 @@ export const D0 = () => ({
   ghostPaid: {}, // weekKey -> 1
   resetSeen: false, // the day-3 reset prompt was shown
   checks0: null, // first ever check-in day
+  taskN: 0, // tasks ever finished (planner badge)
 });
 
 /* ---------- schedule ---------- */

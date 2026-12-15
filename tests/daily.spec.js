@@ -155,3 +155,37 @@ test("add, edit and archive a habit", async ({ page }) => {
   await page.click("[data-x=hArchive]");
   await expect(page.locator("#hlist .hb")).toHaveCount(3);
 });
+
+test("tasks: add, tick once for aura, carry the rest to tomorrow", async ({ browser }) => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(clockScript(10));
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await onboard(page);
+  await page.fill("#tIn", "book dentist");
+  await page.press("#tIn", "Enter");
+  await page.fill("#tIn", "reply to Sam");
+  await page.click("#taskCard [data-x=tAdd]");
+  await expect(page.locator("#tlist .trow")).toHaveCount(2);
+  const xp0 = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")).xp);
+  await page.click("#tlist [data-x=tTick] >> nth=0");
+  await page.click("#tlist [data-x=tTick] >> nth=0"); // undo
+  await page.click("#tlist [data-x=tTick] >> nth=0"); // redo: no second payment
+  const xp1 = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")).xp);
+  expect(xp1 - xp0).toBe(2);
+  await expect(page.locator("#taskCard")).toContainText("1/2");
+  const saved = await page.evaluate(() => localStorage.getItem("stakes.v1"));
+  await ctx.close();
+
+  const ctx2 = await browser.newContext();
+  await ctx2.addInitScript(clockScript(10, 1));
+  const p2 = await ctx2.newPage();
+  await p2.goto("/");
+  await p2.evaluate((s) => localStorage.setItem("stakes.v1", s), saved);
+  await p2.reload();
+  await dismiss(p2);
+  await p2.click("[data-x=tCarry]");
+  await expect(p2.locator("#tlist")).toContainText("reply to Sam");
+  await expect(p2.locator("[data-x=tCarry]")).toHaveCount(0);
+  await ctx2.close();
+});

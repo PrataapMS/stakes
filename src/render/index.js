@@ -10,6 +10,7 @@ import { rLetter } from "../letter.js";
 import { rThreads } from "../threads.js";
 import { rDig } from "../excavation.js";
 import { rHabits, rHeartsCoins, rInvite } from "../daily/today.js";
+import { rTasks } from "../daily/tasks.js";
 import { S } from "../state.js";
 
 export function render() {
@@ -20,6 +21,7 @@ export function render() {
   rPet();
   rInvite();
   rHabits();
+  rTasks();
   rChest();
   rLetter();
   rBoss();
