@@ -272,3 +272,25 @@ export function ghost(D, w) {
   best.by = [...Array(7)].map((_, i) => weekDone(D, best.w, add(best.w, i)));
   return best;
 }
+
+/* ---------- reads for the pet and the confront screen ---------- */
+
+/** Today's habit share 0..1, or null when habits are off or nothing is scheduled. */
+export function habitPct(S, k) {
+  if (!S.daily?.on) return null;
+  const st = dayStats(S.daily, k);
+  return st.sch ? st.pct : null;
+}
+/** The newest day before `before` that counted (closed, frozen or passed). */
+export function lastCounted(S, before) {
+  const ks = new Set([
+    ...Object.keys(S.days || {}),
+    ...(S.frozen || []),
+    ...Object.keys(S.daily?.rec || {}),
+    ...Object.keys(S.daily?.checks || {}),
+  ]);
+  return [...ks]
+    .filter((k) => k < before && counts(S, k))
+    .sort()
+    .pop();
+}

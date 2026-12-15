@@ -4,7 +4,7 @@
 
 import { TITLES, STK, CARDS, RAR } from "./data.js";
 import { add, pk, today, hour } from "./dates.js";
-import { streakAt, counts } from "./daily/engine.js";
+import { streakAt, counts, habitPct, lastCounted } from "./daily/engine.js";
 
 /** Level curve: level 1 costs 100 aura, each level after costs 100 + 60 x level. */
 export function lvlOf(xp) {
@@ -36,20 +36,27 @@ export const lastClosed = (S) =>
 export const streak = (S, t = today()) => streakAt(S, t);
 export { counts };
 
-/** Today's vibe meter, 0..1: quests 45%, first three reality checks 25%, close 30%. */
-export function progress(d) {
+/**
+ * Today's vibe meter, 0..1: quests 45%, first three reality checks 25%, close 30%.
+ * With habits (`hp`, 0..1) they weigh 15% when the reset loop is in use that day,
+ * and all of it when it is not, so quests stay the main thing.
+ */
+export function progress(d, hp = null) {
   const lv = d.levers.filter((x) => x.t.trim());
   const lp = lv.length ? lv.filter((x) => x.done).length / Math.max(2, lv.length) : 0;
   const pp = Math.min(3, Object.keys(d.pings).length) / 3;
-  return Math.min(1, lp * 0.45 + pp * 0.25 + (d.close ? 0.3 : 0));
+  const base = Math.min(1, lp * 0.45 + pp * 0.25 + (d.close ? 0.3 : 0));
+  if (hp == null) return base;
+  const used = lv.length || Object.keys(d.pings).length || d.close;
+  return used ? Math.min(1, base * 0.85 + hp * 0.15) : hp;
 }
 
 /** Pet mood, worst first: ghost > sleepy > thriving > sad > good > meh. */
 export function mood(S, d, t = today(), h = hour()) {
-  const lc = lastClosed(S);
-  if (lc && (pk(t) - pk(lc)) / 864e5 >= 3 && !closed(S, t)) return "ghost";
+  const lc = S.daily?.on ? lastCounted(S, t) : lastClosed(S);
+  if (lc && (pk(t) - pk(lc)) / 864e5 >= 3 && !counts(S, t)) return "ghost";
   if (d.close && h >= 20) return "sleepy";
-  const p = progress(d);
+  const p = progress(d, habitPct(S, t));
   if (p >= 0.99) return "thriving";
   const y = add(t, -1);
   if (lc && lc < y && !S.frozen.includes(y) && p < 0.3) return "sad";

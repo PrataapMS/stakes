@@ -106,6 +106,7 @@ export const ACH = [
   ["stk12", "full set", "collect all 12 stickers"],
   ["crit", "critical", "land a critical hit on the boss"],
   ["pet", "bestie", "pat your pet 20 times"],
+  ["h1", "checked in", "tick your first habit"],
 ];
 export const STK = [
   ["star", "#ffd23f", "c"],

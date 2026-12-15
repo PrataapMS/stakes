@@ -40,6 +40,7 @@ import {
 import { openThread, threadCoach } from "./threads.js";
 import { exportJSON, exportMarkdown, importFile } from "./backup.js";
 import { claude_use } from "./caps.js";
+import { dailyAct, wireHold } from "./daily/act.js";
 
 document.querySelectorAll("nav.tabs button").forEach((b) =>
   b.addEventListener("click", () => {
@@ -91,6 +92,7 @@ $("#ideaAdd").addEventListener("click", () => {
   save();
   render();
 });
+wireHold($("#habitCard"));
 $("#expBtn").addEventListener("click", exportJSON);
 $("#expMd").addEventListener("click", exportMarkdown);
 $("#impF").addEventListener("change", (e) => importFile(e.target));
@@ -100,6 +102,7 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const x = b.dataset.x,
     d = day();
+  if (await dailyAct(x, b)) return;
   if (x === "close") close();
   if (x === "lev") {
     const l = d.levers[+b.dataset.i];

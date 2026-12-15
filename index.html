@@ -265,6 +265,30 @@
         background: var(--sun);
         color: var(--on);
       }
+      .hc {
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hc .hearts {
+        color: var(--pink);
+        letter-spacing: 1px;
+      }
+      .hc .cb {
+        background: var(--pink);
+        color: #fff;
+        border-radius: 99px;
+        padding: 0 6px;
+      }
+      .reset-off .rs {
+        display: none !important;
+      }
+      body:not(.reset-off) .rs-gate {
+        display: none !important;
+      }
     </style>
     <header class="hud">
       <div class="wrap">
@@ -288,6 +312,7 @@
           <div class="sp">
             <div class="lvl"><b id="lvlN">Lv 1</b> · <span id="lvlT">NPC</span></div>
             <div class="aurabar"><i id="xpFill"></i></div>
+            <div class="hc hide" id="hcL"></div>
           </div>
           <span class="chip" id="freezeChip" title="Streak freezes"
             ><svg
@@ -409,6 +434,105 @@
     </style>
     <main class="wrap" id="v-today">
       <section class="card pet tilt" id="petCard"></section>
+      <div id="dailyInvite"></div>
+      <style>
+        .hab .ring {
+          color: var(--ink);
+          flex: none;
+        }
+        .hrow {
+          display: flex;
+          gap: 8px;
+          margin-top: 8px;
+        }
+        .hrow .hb {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          text-align: left;
+          padding: 8px 12px;
+          min-height: 56px;
+          font-weight: 700;
+          touch-action: manipulation;
+          user-select: none;
+          -webkit-user-select: none;
+          -webkit-touch-callout: none;
+        }
+        .hrow .hi {
+          font-size: 22px;
+          width: 28px;
+          text-align: center;
+          flex: none;
+        }
+        .hrow .hn {
+          flex: 1;
+          line-height: 1.25;
+        }
+        .hrow .hn small {
+          display: block;
+          font-weight: 500;
+          font-size: 12px;
+          color: var(--mute);
+        }
+        .hrow .htick {
+          width: 30px;
+          height: 30px;
+          flex: none;
+          border: 2.5px solid var(--line);
+          border-radius: 10px;
+          display: grid;
+          place-items: center;
+          font-weight: 900;
+        }
+        .hrow.done .hb {
+          background: var(--mint);
+          color: var(--on);
+        }
+        .hrow.done .hn small {
+          color: var(--on);
+        }
+        .hrow.done .htick {
+          background: #fff;
+          border-color: var(--on);
+          animation: pop 0.3s;
+        }
+        .hrow.skip .hb,
+        .hrow.slip .hb {
+          opacity: 0.6;
+        }
+        .hrow .hm {
+          width: 48px;
+          padding: 0;
+          flex: none;
+          font-size: 20px;
+        }
+        .hb.pulse {
+          animation: pulse 1.2s 3;
+        }
+        @keyframes pop {
+          40% {
+            transform: scale(1.35);
+          }
+        }
+        @keyframes pulse {
+          50% {
+            box-shadow: 0 0 0 6px var(--lime);
+          }
+        }
+        .invite {
+          display: flex;
+          gap: 12px;
+          align-items: center;
+          background: var(--blue);
+          color: #fff;
+        }
+        .reset-gate {
+          background: #141217;
+          color: #f4f1ff;
+        }
+      </style>
+      <section class="card hab hide" id="habitCard"></section>
       <div id="chestCard"></div>
       <div id="letterCard"></div>
 
@@ -715,9 +839,9 @@
           color: var(--on);
         }
       </style>
-      <section class="card boss" id="bossCard"></section>
-      <section class="card near tilt2" id="nearCard"></section>
-      <section class="card">
+      <section class="card boss rs" id="bossCard"></section>
+      <section class="card near tilt2 rs" id="nearCard"></section>
+      <section class="card rs">
         <div class="row">
           <h3>main quests</h3>
           <span class="sp"></span><span class="lbl" id="qCount"></span>
@@ -725,8 +849,8 @@
         <div id="levers"></div>
         <button class="b-flat" id="addLever" style="margin-top: 8px">+ add a lever</button>
       </section>
-      <section class="card side tilt" id="sideCard"></section>
-      <section class="card">
+      <section class="card side tilt rs" id="sideCard"></section>
+      <section class="card rs">
         <div class="row">
           <h3>reality checks</h3>
           <span class="sp"></span
@@ -741,7 +865,7 @@
         </p>
         <div id="pings"></div>
       </section>
-      <section class="card" id="closeCard"></section>
+      <section class="card rs" id="closeCard"></section>
     </main>
 
     <style>
@@ -786,18 +910,27 @@
       }
     </style>
     <main class="wrap hide" id="v-game">
-      <section class="card bad tilt">
+      <section class="card reset-gate rs-gate">
+        <h3>the reset</h3>
+        <p style="margin: 8px 0 12px">
+          the deep end: write the life you refuse (the bad ending) and the one you want (the good
+          ending), pick one one-month project to fight as a boss, and it unlocks main quests,
+          reality checks and idea jail. it takes about 10 minutes. it's here whenever you want it.
+        </p>
+        <button class="b-pink" data-x="onboard">open the reset</button>
+      </section>
+      <section class="card bad tilt rs">
         <h3>the bad ending</h3>
         <p class="lbl" style="color: #a9a2bf; margin: 4px 0 0">what happens if nothing changes</p>
         <p id="antiBig" style="font-size: 18px; margin: 10px 0 0; white-space: pre-wrap"></p>
       </section>
-      <section class="card good tilt2">
+      <section class="card good tilt2 rs">
         <h3>the good ending</h3>
         <p id="visBig" style="font-size: 18px; margin: 10px 0 0; white-space: pre-wrap"></p>
       </section>
-      <section class="card" id="comps"></section>
-      <section class="card env" id="letterGame"></section>
-      <section class="card">
+      <section class="card rs" id="comps"></section>
+      <section class="card env rs" id="letterGame"></section>
+      <section class="card rs">
         <h3>the excavation</h3>
         <p class="lbl" id="excL" style="margin: 6px 0 10px"></p>
         <button class="b-blue" id="excBtn">start digging</button>
@@ -1207,7 +1340,8 @@
       }
       nav.tabs .wrap {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
         background: var(--card);
         border: 2.5px solid var(--line);
         border-radius: 22px;
@@ -1267,7 +1401,7 @@
             <path d="M9 11h6M9 15h6" /></svg
           >lore<span class="dot hide" id="dotLog"></span>
         </button>
-        <button data-v="ideas">
+        <button data-v="ideas" class="rs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" /></svg
           >ideas
@@ -1496,6 +1630,104 @@
         color: #fff;
         border-color: #fff;
         box-shadow: none;
+      }
+    </style>
+    <style>
+      .obdots {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+      .obdots i {
+        width: 26px;
+        height: 8px;
+        border-radius: 8px;
+        border: 2px solid var(--line);
+      }
+      .obdots i.on {
+        background: var(--lime);
+      }
+      .obgrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .obgrid.one {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .obopt {
+        min-height: 56px;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 8px 14px;
+      }
+      .obopt small {
+        font-weight: 500;
+        color: var(--mute);
+      }
+      .obopt.on {
+        background: var(--lime);
+        color: var(--on);
+      }
+      .obrev {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .obh {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        text-align: left;
+        padding: 8px 12px;
+        opacity: 0.55;
+      }
+      .obh.on {
+        opacity: 1;
+      }
+      .obh small {
+        display: block;
+        font-weight: 500;
+        color: var(--mute);
+      }
+      .obh .sw {
+        width: 44px;
+        height: 26px;
+        border-radius: 99px;
+        border: 2.5px solid var(--line);
+        position: relative;
+        flex: none;
+      }
+      .obh .sw::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: var(--line);
+        transition: left 0.15s;
+      }
+      .obh.on .sw {
+        background: var(--mint);
+      }
+      .obh.on .sw::after {
+        left: 20px;
+      }
+      .obgoal {
+        background: var(--soft);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+      }
+      .building {
+        animation: boing 0.6s infinite;
       }
     </style>
     <div id="ov" class="ov hide" role="dialog" aria-modal="true">

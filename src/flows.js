@@ -3,37 +3,40 @@
 
 import { $, esc } from "./util.js";
 import { S, save, day } from "./state.js";
-import { today, add } from "./dates.js";
-import { lvlOf, missing, closed, lastClosed } from "./rules.js";
+import { today, add, hday } from "./dates.js";
+import { lvlOf, missing } from "./rules.js";
+import { counts, neutral, lastCounted, runTo } from "./daily/engine.js";
 import { petSVG } from "./svg.js";
 import { open, addXP, award, confetti, toast, sfx } from "./juice.js";
 
 export let gapDays = [];
 
+/**
+ * The missed-day screen (SPEC §3.3). A day counts when it was closed, frozen or its
+ * habits passed; days with nothing scheduled are stepped over. With habits on, "today"
+ * is the habit day, so 1 a.m. still belongs to last night.
+ */
 export function confront() {
-  const y = add(today(), -1);
-  if (S.confronted === today() || !S.setup.done || closed(S, today())) return;
-  const lc = lastClosed(S);
-  if (!lc || closed(S, y) || S.frozen.includes(y)) return;
+  const D = S.daily,
+    t = D.on ? hday(D.profile.start) : today(),
+    y = add(t, -1);
+  if (S.confronted === t || !(S.setup.done || D.on) || counts(S, t)) return;
+  if (counts(S, y) || neutral(S, y)) return;
+  const lc = lastCounted(S, t);
+  if (!lc) return;
   gapDays = [];
-  let k = y;
-  while (k > lc && !closed(S, k) && !S.frozen.includes(k)) {
-    gapDays.push(k);
-    k = add(k, -1);
-  }
-  let prev = 0;
-  k = lc;
-  while (closed(S, k) || S.frozen.includes(k)) {
-    prev++;
-    k = add(k, -1);
-  }
-  S.confronted = today();
+  for (let k = y; k > lc; k = add(k, -1)) if (!neutral(S, k)) gapDays.push(k);
+  const prev = runTo(S, lc);
+  S.confronted = t;
   save();
   if (!prev) return;
   const can = S.freezes >= gapDays.length;
   sfx.sad();
+  const story = S.setup.done
+    ? `<h2 style="text-align:center">the bad ending, in your words:</h2><p style="font-size:18px;white-space:pre-wrap;text-align:center">${esc(S.setup.anti || "you never wrote it. do that today.")}</p>`
+    : `<h2 style="text-align:center">plot twist.</h2><p style="font-size:18px;text-align:center">no lecture. the day 1 arc starts now${D.on ? `, with ${D.hearts} heart${D.hearts === 1 ? "" : "s"} left` : ""}. best streak stays on the record.</p>`;
   open(
-    `<div style="width:110px;margin:0 auto">${petSVG("sad", lvlOf(S.xp).l)}</div><p class="lbl" style="text-align:center">${esc(S.pet.name)} waited ${gapDays.length === 1 ? "all of yesterday" : gapDays.length + " days"}. your ${prev}-day streak is about to break.</p><h2 style="text-align:center">the bad ending, in your words:</h2><p style="font-size:18px;white-space:pre-wrap;text-align:center">${esc(S.setup.anti || "you never wrote it. do that today.")}</p><div class="f">${can ? `<button class="b-lime" style="width:100%" data-x="freeze">spend ${gapDays.length} freeze${gapDays.length > 1 ? "s" : ""} · keep ${prev} day${prev > 1 ? "s" : ""}</button>` : ""}<button style="width:100%;margin-top:10px;background:transparent;color:#f4f1ff" data-x="reset">${can ? "let it break" : "start a new streak today"}</button></div>`,
+    `<div style="width:110px;margin:0 auto">${petSVG("sad", lvlOf(S.xp).l)}</div><p class="lbl" style="text-align:center">${esc(S.pet.name)} waited ${gapDays.length === 1 ? "all of yesterday" : gapDays.length + " days"}. your ${prev}-day streak is about to break.</p>${story}<div class="f">${can ? `<button class="b-lime" style="width:100%" data-x="freeze">spend ${gapDays.length} freeze${gapDays.length > 1 ? "s" : ""} · keep ${prev} day${prev > 1 ? "s" : ""}</button>` : ""}<button style="width:100%;margin-top:10px;background:transparent;color:#f4f1ff" data-x="reset">${can ? "let it break" : "start a new streak today"}</button></div>`,
     "dark",
     true,
   );

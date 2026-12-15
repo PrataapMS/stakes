@@ -5,7 +5,8 @@ import { $, esc, hash } from "../util.js";
 import { SLOTS, SIDE, FACES } from "../data.js";
 import { S, day } from "../state.js";
 import { today, add, nowHM } from "../dates.js";
-import { lvlOf, title, streak, closed, missing } from "../rules.js";
+import { lvlOf, title, streak, counts, missing } from "../rules.js";
+import { hday } from "../dates.js";
 import { CHK, face } from "../svg.js";
 import { claude_use } from "../caps.js";
 import { echoHTML } from "../threads.js";
@@ -13,7 +14,8 @@ import { echoHTML } from "../threads.js";
 export function rHud() {
   const s = streak(S);
   $("#streakN").textContent = s;
-  $("#flame").classList.toggle("cold", !closed(S, today()));
+  const t = S.daily.on ? hday(S.daily.profile.start) : today();
+  $("#flame").classList.toggle("cold", !counts(S, t));
   const [a, b] =
     s >= 30
       ? ["#ff4fa3", "#c6ff3d"]

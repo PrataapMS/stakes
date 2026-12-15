@@ -13,14 +13,17 @@ import { rPet } from "./pet.js";
 import { rPings } from "./render/today.js";
 import { rNear } from "./render/today.js";
 import { letterOpen } from "./letter.js";
-import { confront, onboard } from "./flows.js";
+import { confront } from "./flows.js";
+import { startOnboarding } from "./daily/onboard.js";
+import { wakeDaily } from "./daily/act.js";
 import "./events.js";
 
 load();
 onSync(() => rLog());
 
+wakeDaily();
 render();
-if (!S.setup.done) onboard();
+if (!S.setup.done && !S.daily.on) startOnboarding();
 else {
   confront();
   if (letterOpen() && !S.letter.read) $("#dotToday").classList.remove("hide");
@@ -38,9 +41,10 @@ setInterval(() => {
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && $("#ov").classList.contains("hide")) {
+    wakeDaily();
     render();
     rPet(true);
-    if (S.setup.done) confront();
+    confront();
   }
 });
 
@@ -73,13 +77,14 @@ try {
           localStorage.setItem(KEY, JSON.stringify(S));
         } catch (e) {}
         if (
-          S.setup.done &&
+          (S.setup.done || S.daily.on) &&
           !$("#ov").classList.contains("hide") &&
-          $("#sheet").innerHTML.includes("set up your game")
+          /set up your game|build your character/.test($("#sheet").innerHTML)
         )
           $("#ov").classList.add("hide");
         render();
-        if (S.setup.done) confront();
+        wakeDaily();
+        confront();
       } else if (o.at < S.at) push();
     } else if (S.at) push();
     setSync("synced to your account, so it follows you across devices.");

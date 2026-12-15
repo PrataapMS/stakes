@@ -9,10 +9,17 @@ import { rBoss } from "../boss.js";
 import { rLetter } from "../letter.js";
 import { rThreads } from "../threads.js";
 import { rDig } from "../excavation.js";
+import { rHabits, rHeartsCoins, rInvite } from "../daily/today.js";
+import { S } from "../state.js";
 
 export function render() {
+  // The reset loop (quests, checks, project boss, ideas) unlocks with its setup.
+  document.body.classList.toggle("reset-off", !S.setup.done);
   rHud();
+  rHeartsCoins();
   rPet();
+  rInvite();
+  rHabits();
   rChest();
   rLetter();
   rBoss();

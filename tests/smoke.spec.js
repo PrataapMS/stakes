@@ -30,6 +30,8 @@ test("a full perfect day earns a chest that opens tomorrow", async ({ browser })
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto("/");
 
+  // New players land in habit onboarding; this test takes the full-reset path instead.
+  await page.click("[data-x=obReset]");
   await page.fill("#o_pet", "Bloop");
   await page.fill("#o_anti", "Still a senior dev in 5 years with ten half-built apps.");
   await page.fill("#o_vis", "Architect who ships products people pay for.");

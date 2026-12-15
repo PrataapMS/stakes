@@ -87,15 +87,25 @@ export function critPop(txt, x, y) {
   setTimeout(() => el.remove(), 1000);
 }
 
-export function addXP(n, why) {
+/** Play reward beats one after another (XP, then boss hit, then perfect day), not all at once. */
+export function seq(fns, gap = 700) {
+  fns.forEach((f, i) => (i ? setTimeout(f, i * gap) : f()));
+}
+
+/** Add aura now; the toast, sound and level-up card can follow `delay` ms later. */
+export function addXP(n, why, delay = 0) {
   const m = S.mult[today()] || 1;
   const before = lvlOf(S.xp).l;
   S.xp += n * m;
-  toast(`+${n * m} aura · ${why}`);
-  sfx.pop();
-  buzz(15);
   const after = lvlOf(S.xp).l;
-  if (after > before) setTimeout(() => levelUp(after), 800);
+  const show = () => {
+    toast(`+${n * m} aura · ${why}`);
+    sfx.pop();
+    buzz(15);
+    if (after > before) setTimeout(() => levelUp(after), 800);
+  };
+  if (delay) setTimeout(show, delay);
+  else show();
 }
 
 export function award(id) {

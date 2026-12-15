@@ -1,0 +1,129 @@
+// Daily habits end to end: onboarding -> first check-in -> perfect day, and a
+// three-day absence settling on open. Fails on any page error.
+const { test, expect } = require("@playwright/test");
+
+function clockScript(hour, dayOffset = 0) {
+  return `(() => {
+    const R = Date; const n = new R(); const t = new R(n); t.setHours(${hour}, 0, 0, 0);
+    const off = t - n + ${dayOffset} * 864e5;
+    class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); }
+      static now() { return R.now() + off; } }
+    window.Date = D;
+  })();`;
+}
+
+async function dismiss(page) {
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(700);
+    const c = page.locator("#ov:not(.hide) #sheet [data-x=close]");
+    if (await c.count()) await c.first().click();
+    else break;
+  }
+}
+
+/** Fresh player: Mind + Peace, fresh start, normal day. Leaves the page on Today. */
+async function onboard(page) {
+  await page.click("[data-x=obStart]");
+  await page.click("[data-x=obArea][data-a=mind]");
+  await page.click("[data-x=obArea][data-a=peace]");
+  await page.click("[data-x=obNext]");
+  await page.click("[data-x=obLevel][data-l=fresh]");
+  await page.click("[data-x=obChrono][data-c=normal]");
+  await expect(page.locator("#sheet")).toContainText("your starter build", { timeout: 5000 });
+  await expect(page.locator("#sheet .obh")).toHaveCount(3);
+  await expect(page.locator("#sheet")).toContainText("read 5 pages");
+  await page.click("[data-x=obNext]");
+  await page.fill("#ob_name", "Pip");
+  await page.click("[data-x=obDone]");
+}
+
+test("onboarding to a perfect habit day in a few taps", async ({ browser }, info) => {
+  const errors = [];
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(clockScript(10));
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto("/");
+  await onboard(page);
+  await expect(page.locator("#ov")).toHaveClass(/hide/);
+  await expect(page.locator("#hlist .hb")).toHaveCount(3);
+  // The reset loop stays out of the way until it is unlocked.
+  await expect(page.locator("#closeCard")).toBeHidden();
+  await expect(page.locator("nav.tabs [data-v=ideas]")).toBeHidden();
+  await expect(page.locator("#hcL")).toContainText("♥♥♥♥♥");
+  await page.screenshot({ path: info.outputPath("today-onboarded.png"), fullPage: true });
+
+  const rows = page.locator("#hlist .hb");
+  await rows.nth(0).click();
+  await expect(page.locator("#hlist .hrow.done")).toHaveCount(1);
+  await expect(page.locator("#streakN")).toHaveText("0"); // 1/3 < 50%
+  await rows.nth(1).click();
+  await expect(page.locator("#streakN")).toHaveText("1"); // 2/3 passes
+  await rows.nth(2).click();
+  await dismiss(page);
+  await expect(page.locator("#hlist .hrow.done")).toHaveCount(3);
+  await page.screenshot({ path: info.outputPath("today-perfect.png"), fullPage: true });
+
+  const S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  const k = Object.keys(S.daily.perf)[0];
+  expect(k).toBeTruthy();
+  expect(S.pet.name).toBe("Pip");
+  // read (10) + outside (10) + learn, difficulty 2 (20) + perfect 25 = 65 aura; 3 + 5 coins
+  expect(S.xp).toBe(65);
+  expect(S.daily.ledger.reduce((a, e) => a + e.n, 0)).toBe(8);
+
+  // Un-ticking and re-ticking pays nothing more (invariant 4).
+  await rows.nth(0).click();
+  await rows.nth(0).click();
+  const S2 = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S2.xp).toBe(65);
+  await ctx.close();
+  expect(errors).toEqual([]);
+});
+
+test("a long press opens the habit sheet; skip leaves the day's denominator", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(clockScript(10));
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await onboard(page);
+  await page.click("#hlist [data-x=hMore] >> nth=2");
+  await expect(page.locator("#sheet")).toContainText("skip (no penalty)");
+  await page.click("#sheet [data-s=skip]");
+  await page.locator("#hlist .hb").nth(0).click();
+  await expect(page.locator("#habitCard")).toContainText("1/2 done");
+  await expect(page.locator("#streakN")).toHaveText("1"); // 1/2 = 50% passes a fresh start
+  await ctx.close();
+});
+
+test("three days away settle in order on open: hearts lost, streak broken kindly", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(clockScript(10));
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await onboard(page);
+  for (let i = 0; i < 3; i++) await page.locator("#hlist .hb").nth(i).click();
+  await dismiss(page);
+  const saved = await page.evaluate(() => localStorage.getItem("stakes.v1"));
+  await ctx.close();
+
+  const ctx2 = await browser.newContext();
+  await ctx2.addInitScript(clockScript(10, 4));
+  const p2 = await ctx2.newPage();
+  await p2.goto("/");
+  await p2.evaluate((s) => localStorage.setItem("stakes.v1", s), saved);
+  await p2.reload();
+  // Day 1 passed; days 2–4 missed. The one freeze covers day 2, days 3 and 4 cost hearts.
+  await expect(p2.locator("#sheet")).toContainText("plot twist");
+  const S = await p2.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(Object.keys(S.daily.rec)).toHaveLength(4);
+  expect(S.daily.hearts).toBe(3);
+  expect(S.frozen).toHaveLength(1);
+  await p2.click("[data-x=reset]");
+  await expect(p2.locator("#hcL")).toContainText("♥♥♥♡♡");
+  await ctx2.close();
+});
