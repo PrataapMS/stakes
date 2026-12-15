@@ -295,3 +295,71 @@ export function lastCounted(S, before) {
     .sort()
     .pop();
 }
+
+/* ---------- per-habit reads (grid, insights) ---------- */
+
+const st_ = (D, h, k) => D.checks[k]?.[h.id]?.s;
+
+/**
+ * A habit's current streak ending at t: scheduled days done in a row (skips and
+ * unscheduled days are stepped over; today does not break it while still open).
+ * For an N-times-a-week habit it is weeks in a row that hit N.
+ */
+export function habitStreak(D, h, t) {
+  if (flex(h)) {
+    let n = 0,
+      w = wk(t);
+    if (weekHits(D, h, w) < h.sched.n) w = add(w, -7);
+    while (w >= wk(h.created) && weekHits(D, h, w) >= h.sched.n) n++, (w = add(w, -7));
+    return n;
+  }
+  let n = 0,
+    k = t;
+  if (st_(D, h, k) !== "done") k = add(k, -1);
+  for (let i = 0; i < 4000 && k >= h.created; i++, k = add(k, -1)) {
+    if (!isSched(h, k)) continue;
+    const s = st_(D, h, k);
+    if (s === "done") n++;
+    else if (s !== "skip") break;
+  }
+  return n;
+}
+/** Best run ever, same rules as habitStreak. */
+export function habitBest(D, h, t) {
+  let best = 0,
+    n = 0;
+  if (flex(h)) {
+    for (let w = wk(h.created); w <= wk(t); w = add(w, 7)) {
+      n = weekHits(D, h, w) >= h.sched.n ? n + 1 : 0;
+      best = Math.max(best, n);
+    }
+    return best;
+  }
+  for (let k = h.created; k <= t; k = add(k, 1)) {
+    if (!isSched(h, k)) continue;
+    const s = st_(D, h, k);
+    if (s === "done") best = Math.max(best, ++n);
+    else if (s !== "skip" && k < t) n = 0;
+  }
+  return best;
+}
+export const weekHits = (D, h, w) => {
+  let n = 0;
+  for (let i = 0; i < 7; i++) if (st_(D, h, add(w, i)) === "done") n++;
+  return n;
+};
+
+/** Done / scheduled for one habit over [a, b] (skips leave the denominator). */
+export function habitRange(D, h, a, b) {
+  let sch = 0,
+    done = 0;
+  for (let k = a; k <= b; k = add(k, 1)) {
+    if (!isSched(h, k)) continue;
+    const s = st_(D, h, k);
+    if (s === "skip") continue;
+    if (s === "done") done++;
+    if (!flex(h)) sch++;
+  }
+  if (flex(h)) sch = Math.max(done, Math.round(((diff(a, b) + 1) / 7) * h.sched.n));
+  return { sch, done, pct: sch ? done / sch : 0 };
+}

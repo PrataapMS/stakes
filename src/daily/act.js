@@ -21,6 +21,8 @@ import { startOnboarding, obAct } from "./onboard.js";
 import { hk } from "./clock.js";
 import { editHabit, saveHabit, archiveHabit, restoreHabit } from "./editor.js";
 import { addTask, tickTask, delTask, moveTask, carry } from "./tasks.js";
+import { setMonth, selDay } from "./grid.js";
+import { add } from "../dates.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
 
@@ -173,9 +175,9 @@ export async function dailyAct(x, b) {
   }
   if (x === "hTap") {
     const h = find(b.dataset.id);
-    if (!h) return true;
-    const k = hk(),
-      e = S.daily.checks[k]?.[h.id];
+    const k = b.dataset.k || hk();
+    if (!h || k > hk()) return true;
+    const e = S.daily.checks[k]?.[h.id];
     if (e?.s === "done") setStatus(h, k, "clear");
     else {
       markDone(h, k, b);
@@ -186,7 +188,23 @@ export async function dailyAct(x, b) {
     return true;
   }
   if (x === "hMore") {
-    habitSheet(b.dataset.id);
+    habitSheet(b.dataset.id, b.dataset.k || hk());
+    return true;
+  }
+  if (x === "pDay") {
+    selDay(b.dataset.k);
+    after();
+    return true;
+  }
+  if (x === "pWeek") {
+    const cur = document.querySelector(".wday.on")?.dataset.k || hk();
+    selDay(add(cur, +b.dataset.d));
+    after();
+    return true;
+  }
+  if (x === "gMon") {
+    setMonth(+b.dataset.d);
+    after();
     return true;
   }
   if (x === "hSet") {

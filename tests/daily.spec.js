@@ -145,13 +145,13 @@ test("add, edit and archive a habit", async ({ page }) => {
   await expect(page.locator("#habitCard")).toContainText("0/3 done");
 
   await page.click("#hlist [data-x=hMore] >> nth=3");
-  await page.click("[data-x=hEdit]");
+  await page.click("#sheet [data-x=hEdit]");
   await page.fill("#he_name", "stretch 5 min");
   await page.click("[data-x=hSave]");
   await expect(page.locator("#hlist")).toContainText("stretch 5 min");
 
   await page.click("#hlist [data-x=hMore] >> nth=3");
-  await page.click("[data-x=hEdit]");
+  await page.click("#sheet [data-x=hEdit]");
   await page.click("[data-x=hArchive]");
   await expect(page.locator("#hlist .hb")).toHaveCount(3);
 });
@@ -187,5 +187,54 @@ test("tasks: add, tick once for aura, carry the rest to tomorrow", async ({ brow
   await p2.click("[data-x=tCarry]");
   await expect(p2.locator("#tlist")).toContainText("reply to Sam");
   await expect(p2.locator("[data-x=tCarry]")).toHaveCount(0);
+  await ctx2.close();
+});
+
+test("habits tab: grid, and the planner logs a past day late for no reward", async ({
+  browser,
+}, info) => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(clockScript(10));
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await onboard(page);
+  await page.locator("#hlist .hb").nth(0).click();
+  const saved = await page.evaluate(() => localStorage.getItem("stakes.v1"));
+  await ctx.close();
+
+  const ctx2 = await browser.newContext();
+  await ctx2.addInitScript(clockScript(10, 2));
+  const p2 = await ctx2.newPage();
+  await p2.goto("/");
+  await p2.evaluate((s) => localStorage.setItem("stakes.v1", s), saved);
+  await p2.reload();
+  await dismiss(p2);
+  await p2.click("nav.tabs [data-v=habits]");
+  await expect(p2.locator("#gridCard .hgrid tr:not(.foot) th.hname button")).toHaveCount(3);
+  await expect(p2.locator("#gridCard .hgrid i.done")).toHaveCount(1);
+  await expect(p2.locator("#planCard .wday")).toHaveCount(7);
+  await p2.screenshot({ path: info.outputPath("habits-tab.png"), fullPage: true });
+
+  const xp0 = await p2.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")).xp);
+  const y = await p2.evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  });
+  await p2.click(`#planCard [data-x=pDay][data-k="${y}"]`);
+  await p2.click("#planCard [data-x=hTap] >> nth=0");
+  await expect(p2.locator("#planCard")).toContainText("logged late");
+  const S = await p2.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S.xp).toBe(xp0);
+  await expect(p2.locator("#gridCard .hgrid i.late")).toHaveCount(1);
+
+  // future days take tasks only
+  await p2.click("#planCard [data-x=pWeek][data-d='7']");
+  await p2.click("#planCard .wday >> nth=0");
+  await expect(p2.locator("#planCard [data-x=hTap]")).toHaveCount(0);
+  await p2.fill("#pIn", "dentist");
+  await p2.press("#pIn", "Enter");
+  await expect(p2.locator("#planCard")).toContainText("dentist");
   await ctx2.close();
 });

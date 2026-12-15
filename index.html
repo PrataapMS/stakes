@@ -907,6 +907,172 @@
     </main>
 
     <style>
+      .wstrip {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .wday {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 4px 0;
+        min-height: 76px;
+        border-width: 2px;
+        box-shadow: none;
+        font-size: 12px;
+      }
+      .wday small {
+        color: var(--mute);
+        font-weight: 700;
+      }
+      .wday.t {
+        border-color: var(--pink);
+      }
+      .wday.on {
+        background: var(--lime);
+        color: var(--on);
+      }
+      .wday.on small {
+        color: var(--on);
+      }
+      .ghost {
+        margin: 8px 0 0;
+        font-weight: 700;
+      }
+      .board {
+        font-family: Unbounded;
+        font-size: 14px;
+        margin: 14px 0 4px;
+      }
+      .futh {
+        margin: 6px 0;
+        padding-left: 18px;
+      }
+      .gwrap {
+        overflow-x: auto;
+        margin-top: 10px;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+      }
+      .hgrid {
+        border-collapse: collapse;
+        font-size: 11px;
+      }
+      .hgrid th,
+      .hgrid td {
+        padding: 0;
+        text-align: center;
+        min-width: 22px;
+        height: 30px;
+      }
+      .hgrid .wk {
+        border-left: 2px solid var(--soft);
+      }
+      .hgrid .t {
+        background: color-mix(in srgb, var(--lime) 35%, transparent);
+      }
+      .hgrid th.hname {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: var(--card);
+        text-align: left;
+        min-width: 0;
+        max-width: 132px;
+        padding: 0 6px;
+        border-right: 2px solid var(--line);
+        font-size: 12px;
+      }
+      .hgrid th.hname button {
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        padding: 0;
+        min-height: 44px;
+        width: 120px;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 12px;
+      }
+      .hgrid i {
+        display: block;
+        width: 16px;
+        height: 16px;
+        margin: auto;
+        border-radius: 5px;
+      }
+      .hgrid i.done {
+        background: var(--mint);
+        border: 2px solid var(--line);
+      }
+      .hgrid i.late {
+        background: repeating-linear-gradient(45deg, var(--mint) 0 3px, transparent 3px 6px);
+      }
+      .hgrid i.miss {
+        border: 2px dashed var(--mute);
+      }
+      .hgrid i.skip::after {
+        content: "–";
+        font-weight: 900;
+      }
+      .hgrid i.slip {
+        background: var(--pink);
+      }
+      .hgrid i.off {
+        width: 4px;
+        height: 4px;
+        background: var(--mute);
+        opacity: 0.4;
+      }
+      .hgrid i.fut {
+        border: 2px solid var(--soft);
+      }
+      .hgrid .tail {
+        font-weight: 700;
+        padding: 0 6px;
+        white-space: nowrap;
+      }
+      .hgrid tr.foot {
+        color: var(--mute);
+        font-weight: 700;
+      }
+      .hgrid tr.arch {
+        opacity: 0.5;
+      }
+      .mline {
+        width: 100%;
+        height: 70px;
+        margin-top: 8px;
+        color: var(--ink);
+      }
+      .arch summary {
+        cursor: pointer;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        font-weight: 700;
+      }
+    </style>
+    <main class="wrap hide" id="v-habits">
+      <section class="card invite" id="habitsOff">
+        <div class="sp">
+          <b class="u">daily habits</b>
+          <div style="font-size: 14px">
+            a monthly grid, a planner, streaks per habit and a boss that takes damage every time you
+            check in. three taps to start.
+          </div>
+        </div>
+        <button class="b-lime" data-x="hOnb">start</button>
+      </section>
+      <section class="card" id="planCard"></section>
+      <section class="card" id="gridCard"></section>
+    </main>
+
+    <style>
       .comp {
         border-top: 2px dashed var(--soft);
         padding: 12px 0;
@@ -1427,6 +1593,12 @@
             <circle cx="14.5" cy="12" r="1" fill="currentColor" />
             <path d="M9.5 15.5c1.4 1.2 3.6 1.2 5 0" /></svg
           >today<span class="dot hide" id="dotToday"></span>
+        </button>
+        <button data-v="habits">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
+            <path d="M3.5 9.5h17M3.5 15h17M9.5 3.5v17M15 3.5v17" /></svg
+          >habits
         </button>
         <button data-v="game">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">

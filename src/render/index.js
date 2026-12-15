@@ -11,6 +11,7 @@ import { rThreads } from "../threads.js";
 import { rDig } from "../excavation.js";
 import { rHabits, rHeartsCoins, rInvite } from "../daily/today.js";
 import { rTasks } from "../daily/tasks.js";
+import { rHabitsTab } from "../daily/grid.js";
 import { S } from "../state.js";
 
 export function render() {
@@ -22,6 +23,7 @@ export function render() {
   rInvite();
   rHabits();
   rTasks();
+  rHabitsTab();
   rChest();
   rLetter();
   rBoss();

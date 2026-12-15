@@ -45,7 +45,7 @@ import { dailyAct, wireHold, wireEnter } from "./daily/act.js";
 document.querySelectorAll("nav.tabs button").forEach((b) =>
   b.addEventListener("click", () => {
     document.querySelectorAll("nav.tabs button").forEach((x) => x.classList.toggle("on", x === b));
-    ["today", "game", "log", "ideas"].forEach((v) =>
+    ["today", "habits", "game", "log", "ideas"].forEach((v) =>
       $("#v-" + v).classList.toggle("hide", v !== b.dataset.v),
     );
     if (b.dataset.v === "log") {
