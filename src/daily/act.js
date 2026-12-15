@@ -21,7 +21,8 @@ import { startOnboarding, obAct } from "./onboard.js";
 import { hk } from "./clock.js";
 import { editHabit, saveHabit, archiveHabit, restoreHabit } from "./editor.js";
 import { addTask, tickTask, delTask, moveTask, carry } from "./tasks.js";
-import { setMonth, selDay } from "./grid.js";
+import { setMonth, selDay, gridMonth } from "./grid.js";
+import { monthCSV } from "./csv.js";
 import { spawnBoss } from "./boss.js";
 import { claim } from "./bounty.js";
 import { earned } from "./badges.js";
@@ -208,6 +209,11 @@ export async function dailyAct(x, b) {
     const cur = document.querySelector(".wday.on")?.dataset.k || hk();
     selDay(add(cur, +b.dataset.d));
     after();
+    return true;
+  }
+  if (x === "gCsv") {
+    const m = gridMonth();
+    await saveFile(`stakes-habits-${m}.csv`, monthCSV(S.daily, m, hk()), "text/csv", "habit grid");
     return true;
   }
   if (x === "gMon") {

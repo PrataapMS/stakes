@@ -5,19 +5,14 @@
 import { $, esc } from "../util.js";
 import { S } from "../state.js";
 import { add, pk, mk, wk, monthEnd, fmt } from "../dates.js";
-import {
-  isSched,
-  habitsOn,
-  dayStats,
-  habitStreak,
-  habitRange,
-  flex,
-  ghost,
-  weekDone,
-} from "./engine.js";
+import { habitsOn, dayStats, habitStreak, habitRange, ghost, weekDone } from "./engine.js";
 import { ring } from "./today.js";
 import { tasksOf, tasksHTML } from "./tasks.js";
 import { hk } from "./clock.js";
+import { cellOf, monthHabits } from "./csv.js";
+
+/** The month on show in the grid. */
+export const gridMonth = () => month || mk(hk());
 
 let month = null, // "YYYY-MM" on show
   sel = null; // the day on the board
@@ -90,9 +85,7 @@ function rGrid() {
     upto = last < t ? last : t;
   const days = [];
   for (let k = first; k <= last; k = add(k, 1)) days.push(k);
-  const hs = D.habits
-    .filter((h) => h.created <= last && (!h.archived || h.archived > first))
-    .sort((a, b) => !!a.archived - !!b.archived || a.order - b.order);
+  const hs = monthHabits(D, m);
   let doneAll = 0,
     schAll = 0;
   const rows = hs
@@ -102,16 +95,7 @@ function rGrid() {
       schAll += r.sch;
       const cells = days
         .map((k) => {
-          const e = D.checks[k]?.[h.id],
-            s = e?.s;
-          let c = "";
-          if (k > t) c = "fut";
-          else if (!isSched(h, k)) c = "off";
-          else if (s === "done") c = e.late ? "done late" : "done";
-          else if (s === "skip") c = "skip";
-          else if (s === "slip") c = "slip";
-          else if (flex(h)) c = "off";
-          else if (k < t) c = "miss";
+          const c = cellOf(D, h, k, t);
           return `<td class="${k === t ? "t" : ""} ${pk(k).getDay() === 1 ? "wk" : ""}"><i class="${c}"></i></td>`;
         })
         .join("");
@@ -145,7 +129,7 @@ function rGrid() {
   const pct = schAll ? Math.round((doneAll / schAll) * 100) : 0;
   const arch = D.habits.filter((h) => h.archived);
   $("#gridCard").innerHTML =
-    `<div class="row"><button class="tmini" data-x="gMon" data-d="-1" aria-label="previous month" ${canBack ? "" : "disabled"}>‹</button><h3 class="sp" style="text-align:center">${esc(monthName(m))} ${m.slice(0, 4)}</h3><button class="tmini" data-x="gMon" data-d="1" aria-label="next month" ${canFwd ? "" : "disabled"}>›</button></div><p class="lbl" style="margin:6px 0">${hs.filter((h) => !h.archived).length} habits · ${doneAll} check-ins · ${pct}% of scheduled</p><div class="aurabar"><i style="width:${Math.max(2, pct)}%"></i></div><div class="gwrap" tabindex="0" aria-label="habit grid, scrolls sideways"><table class="hgrid">${head}${rows}${done}${miss}</table></div>${line}<p class="lbl" style="margin:6px 0 0">mint = done · hatched = logged late · dashed = missed · – skipped · ❄ freeze. tap a habit to edit it.</p>${arch.length ? `<details class="arch"><summary>archived (${arch.length})</summary>${arch.map((h) => `<div class="row" style="margin-top:6px"><span class="sp">${esc(h.icon)} ${esc(h.name)}</span><button data-x="hRestore" data-id="${esc(h.id)}">restore</button></div>`).join("")}</details>` : ""}`;
+    `<div class="row"><button class="tmini" data-x="gMon" data-d="-1" aria-label="previous month" ${canBack ? "" : "disabled"}>‹</button><h3 class="sp" style="text-align:center">${esc(monthName(m))} ${m.slice(0, 4)}</h3><button class="tmini" data-x="gMon" data-d="1" aria-label="next month" ${canFwd ? "" : "disabled"}>›</button></div><p class="lbl" style="margin:6px 0">${hs.filter((h) => !h.archived).length} habits · ${doneAll} check-ins · ${pct}% of scheduled</p><div class="aurabar"><i style="width:${Math.max(2, pct)}%"></i></div><div class="gwrap" tabindex="0" aria-label="habit grid, scrolls sideways"><table class="hgrid">${head}${rows}${done}${miss}</table></div>${line}<p class="lbl" style="margin:6px 0 0">mint = done · hatched = logged late · dashed = missed · – skipped · ❄ freeze. tap a habit to edit it.</p><button class="b-flat" style="margin-top:10px" data-x="gCsv">export this month (.csv)</button>${arch.length ? `<details class="arch"><summary>archived (${arch.length})</summary>${arch.map((h) => `<div class="row" style="margin-top:6px"><span class="sp">${esc(h.icon)} ${esc(h.name)}</span><button data-x="hRestore" data-id="${esc(h.id)}">restore</button></div>`).join("")}</details>` : ""}`;
   // Start the grid scrolled to today.
   const wrap = $("#gridCard .gwrap"),
     tc = wrap.querySelector("th.t");
