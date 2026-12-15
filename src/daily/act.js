@@ -25,6 +25,7 @@ import { setMonth, selDay } from "./grid.js";
 import { spawnBoss } from "./boss.js";
 import { claim } from "./bounty.js";
 import { earned } from "./badges.js";
+import { urgeStart, urgeSwap, urgeDone, urgeQuit } from "./urge.js";
 import { SHOP, BOSSES } from "./tune.js";
 import { add } from "../dates.js";
 
@@ -258,6 +259,22 @@ export async function dailyAct(x, b) {
     if (it && inv.own.includes(it.id)) inv[it.kind] = inv[it.kind] === it.id ? "" : it.id;
     sfx.pop();
     after();
+    return true;
+  }
+  if (x === "hUrge") {
+    urgeStart(b.dataset.id);
+    return true;
+  }
+  if (x === "uSwap") {
+    urgeSwap(b);
+    return true;
+  }
+  if (x === "uDone") {
+    if (urgeDone()) after();
+    return true;
+  }
+  if (x === "uQuit") {
+    urgeQuit();
     return true;
   }
   if (x === "bClaim") {

@@ -2052,6 +2052,33 @@
         padding: 10px 12px;
         margin-bottom: 8px;
       }
+      .breath {
+        width: 150px;
+        height: 150px;
+        margin: 10px auto;
+        display: grid;
+        place-items: center;
+      }
+      .breath i {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 3px solid var(--line);
+        background: radial-gradient(circle, var(--mint), var(--lime));
+        animation: breath 8s ease-in-out infinite;
+      }
+      @keyframes breath {
+        0%,
+        100% {
+          transform: scale(0.45);
+        }
+        50% {
+          transform: scale(1);
+        }
+      }
+      .swaps {
+        justify-content: center;
+      }
       .building {
         animation: boing 0.6s infinite;
       }

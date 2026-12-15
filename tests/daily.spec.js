@@ -320,3 +320,38 @@ test("shop: prices shown up front; buying a freeze and a theme spends earned coi
     "",
   );
 });
+
+test("urge: a real minute, then held the line pays once; leaving early costs nothing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.click("[data-x=obStart]");
+  await page.click("[data-x=obArea][data-a=discipline]");
+  await page.click("[data-x=obNext]");
+  await page.click("[data-x=obLevel][data-l=bouncing]");
+  await page.click("[data-x=obChrono][data-c=normal]");
+  await expect(page.locator("#sheet")).toContainText("your starter build", { timeout: 5000 });
+  await page.click("[data-x=obNext]");
+  await page.click("[data-x=obDone]");
+  await page.clock.install();
+  const quit = page.locator("#hlist .hrow.quit [data-x=hMore]").first();
+
+  await quit.click();
+  await page.click("#sheet [data-x=hUrge]");
+  await expect(page.locator("#urgeDone")).toBeDisabled();
+  await page.clock.runFor(30_000);
+  await page.click("#sheet [data-x=uQuit]");
+  let S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S.daily.urges.n).toBe(0);
+
+  await quit.click();
+  await page.click("#sheet [data-x=hUrge]");
+  await page.click("#sheet [data-x=uSwap][data-k=water]");
+  await page.clock.runFor(61_000);
+  await expect(page.locator("#urgeDone")).toBeEnabled();
+  const xp0 = S.xp;
+  await page.click("#urgeDone");
+  S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S.daily.urges.n).toBe(1);
+  expect(S.xp).toBe(xp0 + 5);
+});
