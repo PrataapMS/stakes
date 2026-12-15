@@ -150,9 +150,14 @@ Three buttons in **lore → settings**:
 - **export my writing** → `stakes-<date>.md`, every question and answer as readable markdown, so
   your writing outlives the app.
 
+On the **habits** tab, **export this month (.csv)** saves `stakes-habits-<month>.csv`: one row per
+habit, one column per day (1 done, 0 missed, skip, slip), ready for Google Sheets or Excel. Private
+habits keep their row but not their name. In **settings**, **add to calendar** saves a daily `.ics`
+reminder at your check-in time, so your calendar app does the pinging.
+
 Files land in **Downloads**. On a computer, Chrome and Edge ask where to save: make a `stakes`
 folder once and they open there every time after, for import too. After a week without a backup,
-the settings card asks for a fresh one. That is the entire reminder system.
+the settings card asks for a fresh one.
 
 > `localStorage` is per site, so `localhost`, the sandbox and production start as separate saves.
 > Export on one, import on the other.
