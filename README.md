@@ -174,20 +174,22 @@ which is how a chest earned tonight is opened tomorrow inside one test.
 
 ## Deploy
 
-Netlify and GitHub Pages, from GitHub Actions
-([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). Every push and PR runs the checks
-and tests, and `tools/stage.mjs` copies only the shipped files into `dist/`. Nothing deploys on push: to deploy, run the workflow by hand on `main` (Actions → Deploy
-→ Run workflow). That run checks and tests again, publishes its `dist/` and checks the live
-`sw.js`. Netlify's own Git builds are off in `netlify.toml`.
+Two targets, from GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
+Every push and PR runs the checks and tests, and `tools/stage.mjs` copies only the shipped files
+into `dist/`.
 
-One-time setup: add `NETLIFY_AUTH_TOKEN` (a Netlify personal access token) and `NETLIFY_SITE_ID`
-(the existing site, so saves on its URL carry over) as repository secrets.
+- **GitHub Pages is the sandbox.** Every push to `main` that passes deploys its `dist/` there, so
+  work in progress can be tried on a phone. One-time setup: repo settings → Pages → Source:
+  **GitHub Actions** (Pages on a private repo needs a paid GitHub plan). Pages can't set
+  `Cache-Control`, so a new `sw.js` can take up to 10 minutes to reach phones there.
+- **Netlify is production**, deployed only by hand for a major version: Actions → Deploy → Run
+  workflow on `main`. That run checks and tests again, publishes its `dist/` to Netlify (and Pages)
+  and checks the live `sw.js`. Netlify's own Git builds are off in `netlify.toml`. One-time setup:
+  add `NETLIFY_AUTH_TOKEN` (a Netlify personal access token) and `NETLIFY_SITE_ID` (the existing
+  site, so saves on its URL carry over) as repository secrets.
 
-The same run then publishes that `dist/` to **GitHub Pages**, after the Netlify deploy succeeds.
-One-time setup: repo settings → Pages → Source: **GitHub Actions** (Pages on a private repo needs a
-paid GitHub plan). Pages can't set `Cache-Control`, so a new `sw.js` can take up to 10 minutes
-longer to reach phones there. The two URLs are separate origins: a save made on one does not
-appear on the other; move it with export backup and import.
+The two URLs are separate origins: a save made on one does not appear on the other; move it with
+export backup and import.
 
 Then open the HTTPS URL in Chrome → menu → **Install app**.
 
