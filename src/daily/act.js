@@ -13,7 +13,7 @@ import { open, close, addXP, award, confetti, critPop, toast, sfx, buzz, seq } f
 import { render } from "../render/index.js";
 import { rPet, setLine } from "../pet.js";
 import { onboard } from "../flows.js";
-import { settle, dayStats, perfectOf, earn, bossHp } from "./engine.js";
+import { settle, dayStats, perfectOf, earn, bossHp, buy } from "./engine.js";
 import { T } from "./tune.js";
 import { SLIP, BOSS_HIT } from "./copy.js";
 import { habitXP } from "./today.js";
@@ -24,6 +24,7 @@ import { addTask, tickTask, delTask, moveTask, carry } from "./tasks.js";
 import { setMonth, selDay } from "./grid.js";
 import { spawnBoss } from "./boss.js";
 import { claim } from "./bounty.js";
+import { SHOP, BOSSES } from "./tune.js";
 import { add } from "../dates.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
@@ -231,6 +232,29 @@ export async function dailyAct(x, b) {
     // Logging a value at or over the target counts as done.
     if (h.target && e.v >= h.target.v && e.s !== "done") markDone(h, k, null);
     close();
+    after();
+    return true;
+  }
+  if (x === "sBuy") {
+    const it = SHOP.find((y) => y.id === b.dataset.id);
+    const why =
+      it &&
+      buy(S, it, hk(), (old) => {
+        const pool = BOSSES.filter((n) => n !== old);
+        return pool[Math.floor(Math.random() * pool.length)];
+      });
+    if (it && !why) {
+      sfx.coin();
+      toast(`bought: ${it.name} · −${it.cost} coins`);
+    } else if (why) toast(why, true);
+    after();
+    return true;
+  }
+  if (x === "sEquip") {
+    const it = SHOP.find((y) => y.id === b.dataset.id),
+      inv = S.daily.inv;
+    if (it && inv.own.includes(it.id)) inv[it.kind] = inv[it.kind] === it.id ? "" : it.id;
+    sfx.pop();
     after();
     return true;
   }

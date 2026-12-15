@@ -290,3 +290,33 @@ test("bounties: six on Today; a finished one is claimed once for coins", async (
   );
   expect(c1).toBeGreaterThan(c0);
 });
+
+test("shop: prices shown up front; buying a freeze and a theme spends earned coins", async ({
+  page,
+}) => {
+  await page.addInitScript(clockScript(10));
+  await page.goto("/");
+  await onboard(page);
+  await page.click("nav.tabs [data-v=log]");
+  await expect(page.locator("#shopCard [data-x=sBuy][data-id=freeze]")).toBeDisabled();
+  await expect(page.locator("#shopCard")).toContainText("need 50 more");
+  await page.evaluate(() => {
+    const S = JSON.parse(localStorage.getItem("stakes.v1"));
+    S.daily.ledger.push({ d: "2026-01-01", n: 300, r: "test" });
+    localStorage.setItem("stakes.v1", JSON.stringify(S));
+  });
+  await page.reload();
+  await page.click("nav.tabs [data-v=log]");
+  await page.click("#shopCard [data-x=sBuy][data-id=freeze]");
+  await expect(page.locator("#frzN")).toHaveText("2");
+  await page.click("#shopCard [data-x=sBuy][data-id=t-mint]");
+  await expect(page.locator("#shopCard [data-x=sEquip][data-id=t-mint]")).toHaveText("equipped");
+  const bg = await page.evaluate(() => document.documentElement.style.getPropertyValue("--bg"));
+  expect(bg).toContain("#e3fbef");
+  const S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S.daily.ledger.reduce((a, e) => a + e.n, 0)).toBe(300 - 50 - 150);
+  await page.click("#shopCard [data-x=sEquip][data-id=t-mint]");
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--bg"))).toBe(
+    "",
+  );
+});

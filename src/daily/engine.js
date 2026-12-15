@@ -363,3 +363,44 @@ export function habitRange(D, h, a, b) {
   if (flex(h)) sch = Math.max(done, Math.round(((diff(a, b) + 1) / 7) * h.sched.n));
   return { sch, done, pct: sch ? done / sch : 0 };
 }
+
+/* ---------- the shop ---------- */
+
+/**
+ * Why item `it` can't be bought right now, or "" if it can. Costs are always shown
+ * before buying, and coins are only ever earned (invariant 6).
+ */
+export function cantBuy(S, it, k) {
+  const D = S.daily;
+  if (["theme", "skin"].includes(it.kind) && D.inv.own.includes(it.id)) return "owned";
+  if (it.id === "freeze" && S.freezes >= T.freezeMax) return `you hold the max (${T.freezeMax})`;
+  if (it.id === "heart" && D.comeback) return "comeback mode: earn them back";
+  if (it.id === "heart" && D.hearts >= D.maxHearts) return "hearts are full";
+  if (it.id === "reroll") {
+    const b = D.bosses[mk(k)];
+    if (!b || b.dead) return "no boss to re-roll";
+  }
+  const c = coins(D);
+  if (c < it.cost) return `need ${it.cost - c} more`;
+  return "";
+}
+
+/** Buy `it` on day k. Returns "" on success, or the reason it can't be bought. */
+export function buy(S, it, k, pickName) {
+  const why = cantBuy(S, it, k),
+    D = S.daily;
+  if (why) return why;
+  D.ledger.push({ d: k, n: -it.cost, r: "shop:" + it.id });
+  if (it.id === "freeze") S.freezes++;
+  if (it.id === "heart") D.hearts++;
+  if (it.id === "reroll") {
+    const b = D.bosses[mk(k)];
+    b.name = pickName(b.name);
+    b.rematch = 0;
+  }
+  if (it.kind === "theme" || it.kind === "skin") {
+    D.inv.own.push(it.id);
+    D.inv[it.kind] = it.id;
+  }
+  return "";
+}

@@ -14,11 +14,13 @@ import { rTasks } from "../daily/tasks.js";
 import { rHabitsTab } from "../daily/grid.js";
 import { rBossH } from "../daily/boss.js";
 import { rBounties } from "../daily/bountyCard.js";
+import { rShop, applyTheme } from "../daily/shop.js";
 import { S } from "../state.js";
 
 export function render() {
   // The reset loop (quests, checks, project boss, ideas) unlocks with its setup.
   document.body.classList.toggle("reset-off", !S.setup.done);
+  applyTheme();
   rHud();
   rHeartsCoins();
   rPet();
@@ -39,6 +41,7 @@ export function render() {
   rGame();
   rDig();
   rLog();
+  rShop();
   rThreads();
   rIdeas();
 }

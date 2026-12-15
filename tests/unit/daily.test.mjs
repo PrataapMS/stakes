@@ -236,3 +236,38 @@ test("ghost: best earlier week; beating it pays once when the week settles", () 
   E.settle(S, "2026-03-16");
   assert.equal(E.coins(S.daily), 50);
 });
+
+test("shop: costs come from earned coins only; limits hold; cosmetics are bought once", async () => {
+  const { SHOP } = await import("../../src/daily/tune.js");
+  const it = (id) => SHOP.find((x) => x.id === id);
+  const S = S0();
+  S.freezes = 2;
+  const k = "2026-03-10";
+  assert.equal(E.buy(S, it("freeze"), k), "need 50 more");
+  E.earn(S.daily, k, 500, "test");
+  assert.equal(E.buy(S, it("freeze"), k), "");
+  assert.equal(S.freezes, 3);
+  assert.match(E.buy(S, it("freeze"), k), /max/);
+  assert.equal(E.buy(S, it("heart"), k), "hearts are full");
+  S.daily.hearts = 3;
+  assert.equal(E.buy(S, it("heart"), k), "");
+  assert.equal(S.daily.hearts, 4);
+  S.daily.comeback = { since: k, run: 0 };
+  assert.match(E.buy(S, it("heart"), k), /comeback/);
+  S.daily.comeback = null;
+  E.bossFor(S.daily, k);
+  assert.equal(
+    E.buy(S, it("reroll"), k, () => "new name"),
+    "",
+  );
+  assert.equal(S.daily.bosses["2026-03"].name, "new name");
+  assert.equal(E.buy(S, it("t-mint"), k), "");
+  assert.equal(S.daily.inv.theme, "t-mint");
+  assert.equal(E.buy(S, it("t-mint"), k), "owned");
+  // 500 - 50 - 40 - 60 - 150
+  assert.equal(E.coins(S.daily), 200);
+  assert.equal(
+    E.coins(S.daily),
+    S.daily.ledger.reduce((a, e) => a + e.n, 0),
+  );
+});

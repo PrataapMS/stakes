@@ -1353,6 +1353,31 @@
         </div>
         <button class="b-sun" data-x="wrapped">play</button>
       </section>
+      <style>
+        .shop {
+          display: flex;
+          gap: 10px;
+          align-items: center;
+          padding: 8px 0;
+          border-top: 2px dashed var(--soft);
+        }
+        .shop small {
+          display: block;
+        }
+        .sw2 {
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+          border: 2px solid var(--line);
+          flex: none;
+          display: grid;
+          place-items: center;
+        }
+        .shop button:disabled {
+          opacity: 0.45;
+        }
+      </style>
+      <section class="card hide" id="shopCard"></section>
       <section class="card"><div class="stats" id="stats"></div></section>
       <section class="card">
         <div class="row">

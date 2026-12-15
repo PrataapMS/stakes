@@ -3,6 +3,7 @@
 import { esc } from "./util.js";
 import { FACES } from "./data.js";
 import { S } from "./state.js";
+import { SKINS } from "./daily/tune.js";
 
 export function petSVG(m, lvl) {
   const col = {
@@ -13,6 +14,7 @@ export function petSVG(m, lvl) {
     sleepy: "#c6b8ff",
     ghost: "#e9e6f2",
   }[m];
+  const skin = m !== "ghost" && SKINS[S.daily?.inv?.skin];
   const eyes = {
     thriving:
       '<path d="M44 58q6-8 12 0M76 58q6-8 12 0" stroke="#141217" stroke-width="4" fill="none" stroke-linecap="round"/>',
@@ -51,7 +53,7 @@ export function petSVG(m, lvl) {
       ? '<path d="M112 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" stroke="#141217" stroke-width="2"/>'
       : "");
   const sc = lvl <= 2 ? 0.82 : lvl <= 4 ? 0.92 : 1;
-  return `<svg viewBox="0 0 132 132" id="petSvg" role="img" aria-label="${esc(S.pet.name)} looks ${m}"><g class="bob" style="transform-box:fill-box"><g transform="translate(66 110) scale(${sc}) translate(-66 -110)"><ellipse cx="66" cy="114" rx="36" ry="6" fill="rgba(20,18,23,.18)"/>${extra}<path d="${body}" fill="${col}" stroke="#141217" stroke-width="3.5" ${m === "ghost" ? 'opacity=".85"' : ""}/><ellipse cx="44" cy="72" rx="7" ry="4" fill="#ff7aa8" opacity=".55"/><ellipse cx="88" cy="72" rx="7" ry="4" fill="#ff7aa8" opacity=".55"/>${eyes}${mouth}</g></g></svg>`;
+  return `<svg viewBox="0 0 132 132" id="petSvg" role="img" aria-label="${esc(S.pet.name)} looks ${m}"><g class="bob" style="transform-box:fill-box"><g transform="translate(66 110) scale(${sc}) translate(-66 -110)"><ellipse cx="66" cy="114" rx="36" ry="6" fill="rgba(20,18,23,.18)"/>${extra}<path d="${body}" fill="${skin || col}" stroke="#141217" stroke-width="3.5" ${m === "ghost" ? 'opacity=".85"' : ""}/><ellipse cx="44" cy="72" rx="7" ry="4" fill="#ff7aa8" opacity=".55"/><ellipse cx="88" cy="72" rx="7" ry="4" fill="#ff7aa8" opacity=".55"/>${eyes}${mouth}</g></g></svg>`;
 }
 
 export function bossSVG(frac, dead) {
