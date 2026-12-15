@@ -1,7 +1,8 @@
 # Every push to main and every PR runs the checks and tests and stages the shipped files.
 # Nothing deploys on push. To deploy, run this workflow by hand on main (Actions → Deploy →
 # Run workflow): that run is the approval. It verifies again, then deploys that exact staged build
-# to Netlify. Netlify's own Git builds are off (see netlify.toml).
+# to Netlify and, once that succeeds, to GitHub Pages. Netlify's own Git builds are off (see
+# netlify.toml).
 #
 # Secrets: NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID are repository secrets, exposed only to the
 # single deploy step. Pushes and PRs (including forks) never reach that step. The "production"
@@ -132,3 +133,46 @@ jobs:
           curl -fsSI "$URL/sw.js" | grep -qi '^cache-control: no-cache' || { echo "::error::sw.js is missing Cache-Control: no-cache"; exit 1; }
           curl -fsS -o /dev/null "$URL/src/main.js"
           echo "$want live at $URL"
+
+  # The same staged build, published to GitHub Pages after Netlify succeeds. Repo settings →
+  # Pages → Source must be "GitHub Actions". Pages cannot set headers, so a new sw.js can take up
+  # to 10 minutes to reach phones there.
+  pages:
+    name: Deploy to GitHub Pages
+    needs: [verify, deploy]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+      - name: Deploy
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Smoke test
+        env:
+          URL: ${{ steps.pages.outputs.page_url }}
+        run: |
+          want=$(grep -oE '^const C = "[^"]+"' dist/sw.js)
+          for i in 1 2 3 4 5 6; do
+            curl -fsS "${URL%/}/sw.js?v=$GITHUB_SHA" | grep -qF "$want" && { echo "$want live at $URL"; exit 0; }
+            sleep 10
+          done
+          echo "::error::Live sw.js on Pages is not $want"; exit 1
