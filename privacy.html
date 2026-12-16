@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Stakes · privacy</title>
+    <meta
+      name="description"
+      content="Stakes keeps your data on your device. No account, analytics or ads."
+    />
+    <meta name="theme-color" content="#c6ff3d" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#efe9ff, #121018);
+        --ink: light-dark(#141217, #f4f1ff);
+        --mute: light-dark(#5e5870, #a9a2bf);
+        --card: light-dark(#ffffff, #1d1a26);
+        --line: light-dark(#141217, #f4f1ff);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 24px 18px 60px;
+      }
+      section {
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        border-radius: 18px;
+        padding: 6px 20px 14px;
+        margin: 14px 0;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 8px 0 0;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 14px 0 4px;
+      }
+      p,
+      li {
+        margin: 6px 0;
+      }
+      .lbl {
+        color: var(--mute);
+        font-size: 15px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="./">← back to Stakes</a></p>
+      <h1>Privacy</h1>
+      <p class="lbl">
+        Last updated 16 December 2026. Applies to the Stakes web app, and to its Android app once
+        that is released.
+      </p>
+
+      <section>
+        <h2>The short version</h2>
+        <p>
+          Everything you write and track in Stakes stays on your device. There is no account, no
+          analytics, no ads and no tracking. Nobody behind Stakes can see your habits, answers or
+          progress.
+        </p>
+      </section>
+
+      <section>
+        <h2>What is stored, and where</h2>
+        <ul>
+          <li>
+            Your habits, check-ins, notes, reset answers, pet and settings are saved in your
+            browser's local storage on this device, under one key (<code>stakes.v1</code>).
+          </li>
+          <li>
+            The app's own files are cached on your device so it works offline. The cache holds no
+            personal data.
+          </li>
+          <li>
+            Clearing the site's data in your browser, or uninstalling the app, deletes everything.
+            Export a backup first if you want to keep it.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What leaves your device</h2>
+        <ul>
+          <li>
+            <b>Fonts.</b> The app loads its two typefaces from Google Fonts. Like any web request,
+            that shares your IP address and browser details with Google. No app data is sent.
+          </li>
+          <li>
+            <b>Files you save.</b> Backups (JSON), your writing (Markdown), the habit grid (CSV),
+            the calendar reminder (.ics) and Wrapped cards (PNG) are saved only where you choose.
+            Sharing a Wrapped card uses your phone's share sheet, and you pick the app it goes to.
+            Private habits and reset answers are left off the cards.
+          </li>
+          <li>
+            <b>Inside Claude only.</b> When Stakes runs as an artifact inside Claude and you are
+            signed in, it also keeps a copy in a private per-user document there, so your progress
+            follows your account. That copy is handled by Anthropic under its own privacy policy.
+            Outside Claude this does not exist.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What Stakes never does</h2>
+        <ul>
+          <li>No sign-up, email, phone number or contacts.</li>
+          <li>No analytics, crash reporting, advertising IDs or third-party trackers.</li>
+          <li>
+            No push notifications. Reminders are a banner inside the app, or a calendar event you
+            choose to save.
+          </li>
+          <li>No selling or sharing of data, because there is none to sell.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Children</h2>
+        <p>Stakes collects no personal information from anyone, including children.</p>
+      </section>
+
+      <section>
+        <h2>Changes and contact</h2>
+        <p>
+          If this ever changes (for example an optional sync or coach feature), this page will say
+          so before it ships, and the feature will be opt-in. Questions:
+          <a href="https://github.com/PrataapMS/stakes/issues">open an issue on GitHub</a>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -10,7 +10,8 @@
     "test:e2e": "playwright test",
     "test:ui": "playwright test --ui",
     "format": "prettier --write \"**/*.{js,html,css,json,md}\" --print-width 100",
-    "check": "node tools/syntax-check.mjs && prettier --check \"**/*.{js,html}\" --print-width 100"
+    "check": "node tools/syntax-check.mjs && prettier --check \"**/*.{js,html}\" --print-width 100",
+    "shots": "node tools/shots.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",

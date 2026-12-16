@@ -1,0 +1,29 @@
+Stakes turns your daily habits into a game you actually want to open. A check-in takes under ten seconds; everything around it is there to make tomorrow's easier.
+
+<b>Start in three taps</b>
+Pick what you're levelling up (body, mind, money & career, discipline, peace), where you're at, and when your day starts. You get a small starter set of habits sized to you, and you can switch off or edit anything.
+
+<b>The game around your habits</b>
+• Aura and levels for every habit done, a bonus for perfect days, and a combo for perfect days in a row
+• A streak that counts a day when your habits pass your own threshold, with freezes and hearts so one bad day isn't the end
+• A monthly boss that takes a hit every time you check in
+• Daily, weekly and monthly bounties, coins you can only earn, never buy, and a shop for freezes, themes and pet skins
+• A pet that lives on your progress, and a ghost of your best week to race
+• Badges for streaks, comebacks, perfect weeks and more
+
+<b>See how you're really doing</b>
+• This week against the same days of last week, your streak against your best
+• A 12-week trend, the weekday that slips, and the hours you actually check in
+• A monthly grid, a year heatmap, and the weakest habit with one honest suggestion
+• A 2-minute weekly review on Sunday, and Wrapped story cards to share or keep
+
+<b>Honest by design</b>
+No fake notifications, no fake timers, no pay-to-win. Skipping a habit on purpose costs nothing. Logging a past day late keeps the record honest but pays nothing. Quit habits have a 60-second urge timer and are never shamed.
+
+<b>The reset, when you want to go deeper</b>
+Write the life you refuse and the one you want, pick a one-month project, and get a second daily loop of short reality checks. Your main quests can become habits that remember what they're fighting, and each month opens with a short reset check.
+
+<b>Your data is yours</b>
+No account, no analytics, no ads. Everything is stored on your device and works offline. Export a backup, your writing as Markdown, or your habit grid as CSV whenever you like. Reminders are an in-app banner or a calendar event you choose to save.
+
+Stakes is open source under the MIT licence.

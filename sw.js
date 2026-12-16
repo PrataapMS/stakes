@@ -5,6 +5,7 @@ const C = "stakes-v27";
 const A = [
   "./",
   "index.html",
+  "privacy.html",
   "manifest.webmanifest",
   "icon.svg",
   "icon-192.png",

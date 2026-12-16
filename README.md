@@ -177,6 +177,8 @@ Files land in **Downloads**. On a computer, Chrome and Edge ask where to save: m
 folder once and they open there every time after, for import too. After a week without a backup,
 the settings card asks for a fresh one.
 
+The full privacy policy is [privacy.html](privacy.html), also served with the app.
+
 > `localStorage` is per site, so `localhost`, the sandbox and production start as separate saves.
 > Export on one, import on the other.
 
@@ -234,15 +236,16 @@ A new screen needs an `r*()` called from `render/index.js`. A new action needs a
 
 ## Scripts
 
-| Command             | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | static server on port 5173                                      |
-| `npm test`          | unit tests, then e2e                                            |
-| `npm run test:unit` | `node --test` over the pure rules                               |
-| `npm run test:e2e`  | Playwright on a Pixel 7, light and dark                         |
-| `npm run test:ui`   | the same, in Playwright's interactive UI                        |
-| `npm run format`    | Prettier, 100 columns                                           |
-| `npm run check`     | parse every module as ESM + formatting check. Run before commit |
+| Command             | What it does                                                      |
+| ------------------- | ----------------------------------------------------------------- |
+| `npm run dev`       | static server on port 5173                                        |
+| `npm test`          | unit tests, then e2e                                              |
+| `npm run test:unit` | `node --test` over the pure rules                                 |
+| `npm run test:e2e`  | Playwright on a Pixel 7, light and dark                           |
+| `npm run test:ui`   | the same, in Playwright's interactive UI                          |
+| `npm run format`    | Prettier, 100 columns                                             |
+| `npm run check`     | parse every module as ESM + formatting check. Run before commit   |
+| `npm run shots`     | store screenshots, icon and feature graphic (needs `npm run dev`) |
 
 ## Tests
 
