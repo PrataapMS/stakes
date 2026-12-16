@@ -1,6 +1,6 @@
 {
   "name": "stakes",
-  "version": "0.3.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Stakes: a gamified life-reset PWA (anti-vision, vision, one-month boss, daily quests, pet, streaks, loot).",
   "scripts": {
