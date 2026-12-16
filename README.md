@@ -262,7 +262,7 @@ A new screen needs an `r*()` called from `render/index.js`. A new action needs a
 | `npm run dev`       | static server on port 5173                                        |
 | `npm test`          | unit tests, then e2e                                              |
 | `npm run test:unit` | `node --test` over the pure rules                                 |
-| `npm run test:e2e`  | Playwright on a Pixel 7, light and dark                           |
+| `npm run test:e2e`  | Playwright on a Pixel 7, light and dark, own server on port 5174  |
 | `npm run test:ui`   | the same, in Playwright's interactive UI                          |
 | `npm run format`    | Prettier, 100 columns                                             |
 | `npm run check`     | parse every module as ESM + formatting check. Run before commit   |
