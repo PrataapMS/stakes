@@ -1274,6 +1274,26 @@
           padding: 3px 6px;
           border-bottom: 1px solid var(--ch-g);
         }
+        .wraps {
+          display: flex;
+          gap: 10px;
+          overflow-x: auto;
+          scroll-snap-type: x mandatory;
+          padding: 4px 0;
+        }
+        .wraps figure {
+          margin: 0;
+          flex: none;
+          scroll-snap-align: start;
+          display: grid;
+          gap: 6px;
+        }
+        .wraps img {
+          width: 216px;
+          height: 384px;
+          border-radius: 14px;
+          border: 2.5px solid var(--line);
+        }
         #tip {
           position: fixed;
           z-index: 99;

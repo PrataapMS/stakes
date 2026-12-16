@@ -64,6 +64,7 @@ async function deliver(filename, data, type, said, backup = true) {
     return "download";
   } catch (e) {}
   try {
+    if (typeof data !== "string") throw new Error("only text goes to the clipboard");
     await navigator.clipboard.writeText(data);
     done();
     toast(said + " copied (download blocked here)");

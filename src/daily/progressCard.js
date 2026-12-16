@@ -104,7 +104,7 @@ export function rProgress() {
     ? `most check-ins land ${hh(pk[0])}–${hh(pk[0] + 3)}. your reminder is at ${D.profile.remind}${inPeak(rem) ? ", right in that window." : ". moving it closer could help."}`
     : "check in a few times and your rhythm shows up here.";
 
-  c.innerHTML = `<h3>your progress</h3><div class="tiles">${tiles}</div>
+  c.innerHTML = `<h3>your progress</h3><div class="tiles">${tiles}</div><div class="row" style="margin-top:10px"><button class="b-pink" data-x="wrOpen" data-k="week">wrapped: this week</button><button class="b-flat" data-x="wrOpen" data-k="month">this month</button></div>
 <h4 class="ch">weekly completion</h4>${trend}<p class="lbl">${esc(trendLine)}</p>${table(
     ["week of", "done", "scheduled", "%"],
     W.map((w) => [short(w.w), w.done, w.sch, pc(w.pct)]),

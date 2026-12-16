@@ -655,3 +655,52 @@ test("weekly review: on a Sunday, the week in numbers, three prompts, paid once"
   expect(S.xp).toBe(xp0 + 30);
   expect(errors).toEqual([]);
 });
+
+test("wrapped: three story cards, saved as PNG where sharing files isn't possible", async ({
+  page,
+}, info) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.addInitScript(() => {
+    delete window.showSaveFilePicker;
+    delete navigator.canShare;
+    delete navigator.share;
+  });
+  await page.addInitScript(clockScript(18));
+  await page.goto("/");
+  await onboard(page);
+  for (let i = 0; i < 2; i++) await page.locator("#hlist .hb").nth(i).click();
+  await dismiss(page);
+  await page.click("nav.tabs [data-v=habits]");
+  await page.click("#progCard [data-x=wrOpen][data-k=week]");
+  await expect(page.locator("#sheet .wraps img")).toHaveCount(3, { timeout: 15000 });
+  const size = await page
+    .locator("#sheet .wraps img")
+    .first()
+    .evaluate(
+      (i) =>
+        new Promise((r) =>
+          i.complete
+            ? r([i.naturalWidth, i.naturalHeight])
+            : (i.onload = () => r([i.naturalWidth, i.naturalHeight])),
+        ),
+    );
+  expect(size).toEqual([1080, 1920]);
+  await expect(page.locator("#sheet [data-x=wrShare]")).toHaveCount(0);
+  const [dl] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("#sheet [data-x=wrSave][data-i='0']"),
+  ]);
+  expect(dl.suggestedFilename()).toBe("stakes-week-1.png");
+  const buf = Buffer.concat(await (await dl.createReadStream()).toArray());
+  expect(buf.subarray(1, 4).toString()).toBe("PNG");
+  await dl.saveAs(info.outputPath("wrapped-1.png"));
+  for (const i of [1, 2]) {
+    const [d] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click(`#sheet [data-x=wrSave][data-i='${i}']`),
+    ]);
+    await d.saveAs(info.outputPath(`wrapped-${i + 1}.png`));
+  }
+  expect(errors).toEqual([]);
+});

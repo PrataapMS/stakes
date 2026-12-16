@@ -78,9 +78,27 @@ re-ticking never pays again, and logging an older day keeps the record honest bu
 a past day late) and the monthly grid: habit rows by day columns, month % and streak per habit,
 done and missed per day, and a daily % line against your threshold.
 
+**Your progress.** The Habits tab opens with how you are doing: this week against the same days
+of last week, streak against your best, a 12-week trend with the pass line, the weekday that
+slips, and the hours you actually check in, next to your reminder time. Below the grid: a year
+heatmap, each habit's month %, streaks and strong and weak weekday, and the weakest habit with
+one honest suggestion (shrink it, move it, or archive it). Every chart shows its value on hover
+or keyboard focus and has a table of the numbers.
+
+**The weekend.** On Saturday and Sunday (Monday catches up) a 2-minute weekly review: the week in
+numbers, what worked, what got in the way, one change, and a tap to make that change. **Wrapped**
+turns a week or a month into three story-sized cards to share or save. Private habits and your
+reset answers never appear on them.
+
+**Reminders without notifications.** After your reminder time, a banner on Today says how many
+more habits keep the streak alive. In settings you can save a daily calendar event, so your
+phone's own calendar does the pinging.
+
 ## The reset
 
-The deep end, there whenever you want it (the app offers it on day 3). Write the life you refuse
+The deep end, there whenever you want it (the app offers it on day 3). Your main quests can
+become daily habits that remember what they are fighting, and each new month opens with a short
+reset check before the boss shows its face. Write the life you refuse
 (the bad ending) and the one you want (the good ending), pick one one-month project and call it a
 boss. It adds a second daily loop: five minutes of attention, spread across the day, that adds up
 to a record you cannot argue with. Its streak and aura are the same ones your habits feed.
