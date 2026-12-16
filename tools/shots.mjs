@@ -8,7 +8,7 @@ const BASE = process.argv[2] || "http://localhost:5173/";
 const OUT = "fastlane/metadata/android/en-US/images";
 mkdirSync(OUT + "/phoneScreenshots", { recursive: true });
 
-// A phone at 1080 × 2160: Play wants the long side at most twice the short one.
+// A phone at 1080 × 2160: a 2:1 shot, the long side at most twice the short one.
 const browser = await chromium.launch();
 const ctx = await browser.newContext({
   viewport: { width: 412, height: 824 },

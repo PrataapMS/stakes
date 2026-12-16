@@ -331,7 +331,7 @@ Phases from the v2 plan, each an issue on the [board](https://github.com/users/P
 1. **Core and daily habits**: engine, onboarding, Today, editor, tasks, planner, grid. Mostly done.
 2. **Game layer**: monthly boss, bounties, shop, badges, urge button, streak-at-risk reminders.
 3. **Depth**: reset → habits, insights, weekly review, Wrapped cards, ghost rival.
-4. **Android**: Capacitor wrapper, Play closed test, F-Droid and IzzyOnDroid.
+4. **Android**: Capacitor wrapper, F-Droid and IzzyOnDroid. No Google Play.
 5. **Paid, later**: a one-time Pro unlock for cosmetics; a subscription only for things that cost
    money every month (an AI coach, encrypted sync). No ads, no bought coins, ever.
 
