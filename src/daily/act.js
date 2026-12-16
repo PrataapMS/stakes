@@ -19,7 +19,7 @@ import { SLIP, BOSS_HIT } from "./copy.js";
 import { habitXP } from "./today.js";
 import { startOnboarding, obAct } from "./onboard.js";
 import { hk } from "./clock.js";
-import { editHabit, saveHabit, archiveHabit, restoreHabit } from "./editor.js";
+import { editHabit, saveHabit, archiveHabit, restoreHabit, useIdea } from "./editor.js";
 import { addTask, tickTask, delTask, moveTask, carry } from "./tasks.js";
 import { setMonth, selDay, gridMonth } from "./grid.js";
 import { monthCSV } from "./csv.js";
@@ -345,6 +345,10 @@ export async function dailyAct(x, b) {
   }
   if (x === "hAdd" || x === "hEdit") {
     editHabit(x === "hEdit" ? b.dataset.id : null);
+    return true;
+  }
+  if (x === "heIdea") {
+    useIdea(b.dataset.k);
     return true;
   }
   if (x === "hSave") {
