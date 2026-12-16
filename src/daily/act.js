@@ -32,6 +32,7 @@ import { add } from "../dates.js";
 import { icsFor } from "./remind.js";
 import { offerAct } from "./offer.js";
 import { mcAct } from "./mcheck.js";
+import { reviewAct } from "./reviewCard.js";
 import { saveFile } from "../backup.js";
 
 const find = (id) => S.daily.habits.find((h) => h.id === id);
@@ -170,6 +171,10 @@ export async function dailyAct(x, b) {
   if (ob === "reset") {
     close();
     setTimeout(onboard, 50);
+    return true;
+  }
+  if (x.startsWith("rv")) {
+    if (reviewAct(x) && x === "rvSave") after();
     return true;
   }
   if (x.startsWith("mc")) {

@@ -621,3 +621,37 @@ test("progress: tiles, trend, weekday and hour charts with tooltips and numbers"
   await expect(page.locator("#graph")).toBeHidden(); // reset-only chart stays out of the way
   expect(errors).toEqual([]);
 });
+
+test("weekly review: on a Sunday, the week in numbers, three prompts, paid once", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const toSunday = (7 - new Date().getDay()) % 7;
+  await page.addInitScript(clockScript(18, toSunday));
+  await page.goto("/");
+  await onboard(page);
+  for (let i = 0; i < 2; i++) await page.locator("#hlist .hb").nth(i).click();
+  await dismiss(page);
+  const card = page.locator("#reviewCard");
+  await expect(card).toContainText("weekly review");
+  const xp0 = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")).xp);
+  await card.locator("[data-x=rvOpen]").click();
+  await expect(page.locator("#sheet")).toContainText("how did it go?");
+  await expect(page.locator("#sheet .stat")).toHaveCount(6);
+  await expect(page.locator("#sheet")).toContainText("2/3");
+  await page.fill("#rv_w", "mornings");
+  await page.fill("#rv_b", "late nights");
+  await page.fill("#rv_c", "phone out of the bedroom");
+  await page.click("#sheet [data-x=rvSave]");
+  await expect(card).toBeHidden();
+  const S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  const r = Object.values(S.daily.reviews)[0];
+  expect(r).toMatchObject({
+    worked: "mornings",
+    blocked: "late nights",
+    change: "phone out of the bedroom",
+  });
+  expect(S.xp).toBe(xp0 + 30);
+  expect(errors).toEqual([]);
+});

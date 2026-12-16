@@ -14,6 +14,7 @@ import { rTasks } from "../daily/tasks.js";
 import { rHabitsTab } from "../daily/grid.js";
 import { rBossH } from "../daily/boss.js";
 import { rBounties } from "../daily/bountyCard.js";
+import { rReview } from "../daily/reviewCard.js";
 import { rShop, applyTheme } from "../daily/shop.js";
 import { S } from "../state.js";
 
@@ -30,6 +31,7 @@ export function render() {
   rBossH();
   rTasks();
   rBounties();
+  rReview();
   rHabitsTab();
   rChest();
   rLetter();
