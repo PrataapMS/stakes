@@ -12,6 +12,15 @@ function clockScript(hour, dayOffset = 0) {
   })();`;
 }
 
+/** The open sheet shows everything without scrolling. */
+async function fits(page, what) {
+  const [h, box] = await page.evaluate(() => {
+    const s = document.querySelector("#sheet");
+    return [s.scrollHeight, s.clientHeight];
+  });
+  expect(h, `${what}: ${h}px in a ${box}px sheet`).toBeLessThanOrEqual(box);
+}
+
 async function dismiss(page) {
   for (let i = 0; i < 5; i++) {
     await page.waitForTimeout(700);
@@ -30,8 +39,14 @@ async function onboard(page) {
   await page.click("[data-x=obLevel][data-l=fresh]");
   await page.click("[data-x=obChrono][data-c=normal]");
   await expect(page.locator("#sheet")).toContainText("your starter build", { timeout: 5000 });
-  await expect(page.locator("#sheet .obh")).toHaveCount(3);
-  await expect(page.locator("#sheet")).toContainText("read 5 pages");
+  // Three starters on, four more ideas off, to pick from.
+  await expect(page.locator("#sheet .obt")).toHaveCount(7);
+  await expect(page.locator("#sheet .obt.on")).toHaveCount(3);
+  await expect(page.locator("#sheet .obt.on")).toContainText([
+    "read 5 pages",
+    "5 min outside",
+    "learn 10 min",
+  ]);
   await page.click("[data-x=obNext]");
   await page.fill("#ob_name", "Pip");
   await page.click("[data-x=obDone]");
@@ -339,6 +354,8 @@ test("urge: a real minute, then held the line pays once; leaving early costs not
   await quit.click();
   await page.click("#sheet [data-x=hUrge]");
   await expect(page.locator("#urgeDone")).toBeDisabled();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await fits(page, "urge");
   await page.clock.runFor(30_000);
   await page.click("#sheet [data-x=uQuit]");
   let S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
@@ -485,6 +502,8 @@ test("monthly reset check: the boss waits in the fog, then wears your bad ending
     await p2.click("#hbossCard [data-x=mcOpen]");
   }
   await expect(p2.locator("#sheet")).toContainText("“ten half-built apps”");
+  await p2.setViewportSize({ width: 360, height: 740 });
+  await fits(p2, "monthly check");
   await p2.click("#sheet [data-x=mcLand][data-v=half]");
   await p2.fill("#mc_change", "ship every friday");
   await p2.click("#sheet [data-x=mcDone]");
@@ -703,4 +722,105 @@ test("wrapped: three story cards, saved as PNG where sharing files isn't possibl
     await d.saveAs(info.outputPath(`wrapped-${i + 1}.png`));
   }
   expect(errors).toEqual([]);
+});
+
+test("every sheet fits one 360 x 740 screen, with a life stage and picked extras", async ({
+  browser,
+}) => {
+  const errors = [];
+  const toSunday = (7 - new Date().getDay()) % 7;
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  await ctx.addInitScript(clockScript(18, toSunday));
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto("/");
+  await fits(page, "splash");
+  await page.click("[data-x=obStart]");
+  await fits(page, "areas");
+  await page.click("[data-x=obArea][data-a=mind]");
+  await page.click("[data-x=obArea][data-a=money]");
+  await page.click("[data-x=obNext]");
+  await page.click("[data-x=obStage][data-s=study]");
+  await expect(page.locator("[data-x=obStage][data-s=study]")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await fits(page, "level and stage");
+  await page.click("[data-x=obLevel][data-l=locked]");
+  await fits(page, "chronotype");
+  await page.click("[data-x=obChrono][data-c=normal]");
+  await expect(page.locator("#sheet .obt")).toHaveCount(10, { timeout: 5000 });
+  // A student isn't asked to log their spending.
+  await expect(page.locator("#sheet")).not.toContainText("spending");
+  await fits(page, "starter build");
+  // Pick extras up to the cap of 8; the ninth is refused.
+  const off = page.locator("#sheet .obt:not(.on)");
+  await off.first().click();
+  await off.first().click();
+  await expect(page.locator("#sheet .obt.on")).toHaveCount(8);
+  await off.first().click();
+  await expect(page.locator("#sheet .obt.on")).toHaveCount(8);
+  await expect(page.locator("[data-x=obNext]")).toHaveText("start with 8");
+  await page.click("[data-x=obNext]");
+  await fits(page, "pet name");
+  await page.click("[data-x=obDone]");
+  await expect(page.locator("#ov")).toHaveClass(/hide/);
+  await expect(page.locator("#hlist .hb")).toHaveCount(8);
+  let S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S.daily.profile.stage).toBe("study");
+
+  // The editor: an idea fills the form and says why; the days picker only when it's used.
+  await page.click("[data-x=hAdd]");
+  await fits(page, "new habit");
+  await expect(page.locator("#he_days")).toBeHidden();
+  const idea = page.locator("#sheet [data-x=heIdea]").first();
+  const key = await idea.getAttribute("data-k");
+  await idea.click();
+  await expect(page.locator("#he_why")).toContainText("why:");
+  expect(await page.inputValue("#he_name")).not.toBe("");
+  await page.selectOption("#he_sched", "days");
+  await expect(page.locator("#he_days")).toBeVisible();
+  await fits(page, "new habit from an idea, on set days");
+  await page.click("#sheet [data-x=hSave]");
+  S = await page.evaluate(() => JSON.parse(localStorage.getItem("stakes.v1")));
+  expect(S.daily.habits.at(-1).key).toBe(key);
+  await page.click("[data-x=hAdd]");
+  await expect(page.locator(`#sheet [data-x=heIdea][data-k=${key}]`)).toHaveCount(0);
+  await page.click("#sheet [data-x=close]");
+
+  await page.click("#hlist [data-x=hMore] >> nth=0");
+  await fits(page, "habit sheet");
+  await page.click("#sheet [data-x=hEdit]");
+  await fits(page, "edit habit");
+  await page.click("#sheet [data-x=close]");
+
+  for (let i = 0; i < 6; i++) await page.locator("#hlist .hb").nth(i).click();
+  // Level-ups and badges can queue up behind each other: wait for a quiet screen.
+  for (let i = 0; i < 6 && !(await page.locator("#ov.hide").count()); i++) await dismiss(page);
+  await page.waitForTimeout(1000);
+  await dismiss(page);
+  await page.locator("#reviewCard [data-x=rvOpen]").click();
+  await expect(page.locator("#sheet")).toContainText("how did it go?");
+  await fits(page, "weekly review");
+  await ctx.close();
+  expect(errors).toEqual([]);
+});
+
+test("the reset setup and its habit offer fit one 360 x 740 screen", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  await ctx.addInitScript(clockScript(10));
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await page.click("[data-x=obReset]");
+  await fits(page, "reset setup");
+  await page.fill("#o_pet", "Bloop");
+  await page.fill("#o_anti", "ten half-built apps");
+  await page.fill("#o_boss", "ship to 10 users");
+  await page.fill("#o_steps", "fix install\ndeploy");
+  await page.fill("#o_lev", "ship one fix\nrun 2k\ncold shower");
+  await page.click("[data-x=onb]");
+  await fits(page, "reset done");
+  await page.click("#sheet [data-x=sgOffer]");
+  await fits(page, "habit offer");
+  await ctx.close();
 });

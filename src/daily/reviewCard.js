@@ -32,8 +32,8 @@ function sheet() {
     `<div class="stat"><div class="lbl">${l}</div><div class="num">${n}</div></div>`;
   open(
     `<p class="lbl" style="font-weight:700">week of ${esc(fmt(week))} – ${esc(fmt(add(week, 6)))}</p><h2>how did it go?</h2><div class="stats">${stat(pc(s.pct), "habits done")}${stat(s.passed, "days passed")}${stat(s.perfect, "perfect days")}${stat(s.hits, "boss hits")}${stat(s.coins, "coins earned")}${stat(`${s.done}/${s.sch}`, "check-ins")}</div>${b ? `<p class="lbl" style="margin:10px 0 0">best: ${esc(b.icon)} ${esc(nameOf(b))} · ${pc(s.best.pct)}${k ? `<br>weakest: ${esc(k.icon)} ${esc(nameOf(k))} · ${pc(s.weak.pct)}` : ""}</p>` : ""}
-<div class="f"><label class="lbl" for="rv_w">what worked?</label><textarea id="rv_w" maxlength="400"></textarea></div>
-<div class="f"><label class="lbl" for="rv_b">what got in the way?</label><textarea id="rv_b" maxlength="400"></textarea></div>
+<div class="f"><label class="lbl" for="rv_w">what worked?</label><textarea id="rv_w" maxlength="400" rows="1" style="min-height:52px"></textarea></div>
+<div class="f"><label class="lbl" for="rv_b">what got in the way?</label><textarea id="rv_b" maxlength="400" rows="1" style="min-height:52px"></textarea></div>
 <div class="f"><label class="lbl" for="rv_c">one change for next week</label><input id="rv_c" maxlength="400" placeholder="${k ? `make ${esc(nameOf(k))} smaller` : "same time every day"}"></div>
 <button class="b-lime" style="width:100%;margin-top:14px" data-x="rvSave">save the review · +${T.xp.review} aura</button>`,
   );

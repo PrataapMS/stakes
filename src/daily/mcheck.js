@@ -38,7 +38,7 @@ function draw() {
 <div class="f"><label class="lbl" for="mc_anti">2. still the bad ending you're running from? rewrite it if it moved.</label><textarea id="mc_anti">${esc(S.setup.anti)}</textarea></div>
 <div class="f"><label class="lbl" for="mc_change">3. one thing to do differently this month</label><input id="mc_change" maxlength="200" placeholder="phone out of the bedroom"></div>
 ${canName ? `<button class="obh ${mc.name ? "on" : ""}" data-x="mcName" aria-pressed="${mc.name}" style="width:100%;margin-top:10px"><span class="sp">name the boss after your bad ending<small>“${esc(nm)}”</small></span><span class="sw" aria-hidden="true"></span></button>` : ""}
-<button class="b-lime" style="width:100%;margin-top:14px" data-x="mcDone">reveal the boss</button><button class="b-flat" style="width:100%;margin-top:8px" data-x="mcSkip">skip this month</button>`,
+<div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:14px"><button class="b-flat" style="flex:1" data-x="mcSkip">skip</button><button class="b-lime" style="flex:2" data-x="mcDone">reveal the boss</button></div>`,
   );
 }
 
