@@ -8,6 +8,7 @@ import { habitsOn, dayStats, flex, coins, comboMult } from "./engine.js";
 import { T } from "./tune.js";
 import { hk } from "./clock.js";
 import { risk } from "./remind.js";
+import { kpis } from "./progress.js";
 
 /** A small progress ring, 0..1. */
 export const ring = (p, size = 34) => {
@@ -49,7 +50,21 @@ export function rHabits() {
     })
     .join("");
   const combo = D.combo > 0 ? ` · combo ×${comboMult(D).toFixed(1)}` : "";
-  card.innerHTML = `<div class="row"><h3>habits</h3><span class="sp"></span><span class="lbl">${st.done}/${st.sch} done${combo}</span>${ring(st.sch ? st.pct : 0)}</div><p class="lbl" style="margin:2px 0 8px">tap = done · hold or ⋯ for skip, value, notes${D.comeback ? " · <b>comeback mode</b>: 3 passed days refill your hearts" : ""}</p><div class="hlist" id="hlist">${rows || '<p class="lbl">nothing scheduled today. rest is part of it.</p>'}</div><button class="b-flat" data-x="hAdd" style="margin-top:10px">+ habit</button>`;
+  card.innerHTML = `<div class="row"><h3>habits</h3><span class="sp"></span><span class="lbl">${st.done}/${st.sch} done${combo}</span>${ring(st.sch ? st.pct : 0)}</div><p class="lbl" style="margin:2px 0 8px">tap = done · hold or ⋯ for skip, value, notes${D.comeback ? " · <b>comeback mode</b>: 3 passed days refill your hearts" : ""}</p><div class="hlist" id="hlist">${rows || '<p class="lbl">nothing scheduled today. rest is part of it.</p>'}</div><div class="row" style="margin-top:10px"><button class="b-flat" data-x="hAdd">+ habit</button><span class="sp"></span>${weekNote()}</div>`;
+}
+
+/** "this week 67% ▲ 12 pts": a fair comparison with the same days of last week. */
+function weekNote() {
+  const K = kpis(S, hk());
+  if (K.pct === null) return "";
+  const d = K.pctPrev === null ? null : Math.round((K.pct - K.pctPrev) * 100);
+  const cmp =
+    d === null
+      ? ""
+      : d === 0
+        ? " · same as last week"
+        : ` · <span class="wk${d > 0 ? "up" : "dn"}" aria-hidden="true">${d > 0 ? "▲" : "▼"}</span> ${d > 0 ? "+" : "−"}${Math.abs(d)} pts vs last week`;
+  return `<button class="b-flat wknote" data-x="goProg">this week ${Math.round(K.pct * 100)}%${cmp}</button>`;
 }
 
 export function rHeartsCoins() {

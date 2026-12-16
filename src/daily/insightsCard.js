@@ -6,6 +6,7 @@ import { S } from "../state.js";
 import { fmt } from "../dates.js";
 import { yearCells, habitStats, weakest } from "./insights.js";
 import { hk } from "./clock.js";
+import { monthName } from "./grid.js";
 
 const TIP = {
   archive: "it hasn't stuck. archiving keeps its history and frees the space. no shame in it.",
@@ -14,22 +15,45 @@ const TIP = {
 };
 const nameOf = (h) => (h.priv ? "private habit" : h.name);
 
-/** 53 × 7 cells as one SVG that scales to the card's width. */
+const LEVEL = [0, 0.3, 0.55, 0.8, 1]; // accent opacity per bucket; 0% sits on the grey track
+const bucket = (p) => (p === 0 ? 0 : p < 0.5 ? 1 : p < 0.8 ? 2 : p < 1 ? 3 : 4);
+const cellFill = (p) =>
+  p === null
+    ? `class="hmz"`
+    : p === 0
+      ? `class="hm0"`
+      : `fill="var(--ch-a)" fill-opacity="${LEVEL[bucket(p)]}"`;
+
+/** 53 Monday-first weeks × 7 days, 10 px cells, month and weekday labels; scrolls sideways. */
 function heatmap(cells) {
-  const z = 7,
-    g = 1.4;
+  const z = 12,
+    L = 22,
+    T = 14,
+    W = L + 53 * z;
+  let months = "",
+    lastM = "";
+  for (let i = 0; i < cells.length; i += 7) {
+    const m = cells[i].k.slice(0, 7);
+    if (m !== lastM && +cells[i].k.slice(8) <= 7) {
+      months += `<text class="ct" x="${L + (i / 7) * z}" y="10">${esc(monthName(m).slice(0, 3))}</text>`;
+      lastM = m;
+    }
+  }
+  const days = ["mon", "", "wed", "", "fri", "", ""]
+    .map((d, i) => (d ? `<text class="ct" x="0" y="${T + i * z + 9}">${d}</text>` : ""))
+    .join("");
   const rects = cells
     .map((c, i) => {
-      const x = Math.floor(i / 7) * z,
-        y = (i % 7) * z;
-      const fill =
-        c.p === null
-          ? `fill="currentColor" fill-opacity=".07"`
-          : `fill="var(--mint)" fill-opacity="${(0.15 + 0.85 * c.p).toFixed(2)}"`;
-      return `<rect x="${x}" y="${y}" width="${z - g}" height="${z - g}" rx="1.2" ${fill}><title>${esc(fmt(c.k))}${c.p === null ? "" : ` · ${Math.round(c.p * 100)}%`}</title></rect>`;
+      const x = L + Math.floor(i / 7) * z,
+        y = T + (i % 7) * z;
+      const tip = c.p === null ? "" : ` data-tip="${esc(fmt(c.k))}: ${Math.round(c.p * 100)}%"`;
+      return `<rect x="${x}" y="${y}" width="${z - 2}" height="${z - 2}" rx="2" ${cellFill(c.p)}${tip}/>`;
     })
     .join("");
-  return `<svg class="heat" viewBox="0 0 ${53 * z} ${7 * z}" role="img" aria-label="year heatmap, one square per day, darker means more habits done">${rects}</svg>`;
+  const sq = (p) =>
+    `<svg width="12" height="12" aria-hidden="true"><rect width="10" height="10" x="1" y="1" rx="2" ${cellFill(p)}/></svg>`;
+  const legend = `${sq(null)} not tracked · ${sq(0)} 0% ${[0.3, 0.6, 0.9, 1].map(sq).join("")} 100%`;
+  return `<div class="heatwrap" tabindex="0" aria-label="year heatmap, scrolls sideways"><svg class="heat chart" width="${W}" height="${T + 7 * z}" viewBox="0 0 ${W} ${T + 7 * z}" role="img" aria-label="year heatmap, one square per day, darker means more habits done">${months}${days}${rects}</svg></div><div class="hleg lbl">${legend}</div>`;
 }
 
 export function rInsights() {

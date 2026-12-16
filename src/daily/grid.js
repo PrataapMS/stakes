@@ -11,6 +11,8 @@ import { tasksOf, tasksHTML } from "./tasks.js";
 import { hk } from "./clock.js";
 import { cellOf, monthHabits } from "./csv.js";
 import { rInsights } from "./insightsCard.js";
+import { rProgress } from "./progressCard.js";
+import { line as lineChart } from "./charts.js";
 
 /** The month on show in the grid. */
 export const gridMonth = () => month || mk(hk());
@@ -114,16 +116,18 @@ function rGrid() {
     return k < t && st.sch - st.done ? st.sch - st.done : "";
   });
   // Daily % line for the month, the same chart as a habit spreadsheet.
-  const pts = days
-    .filter((k) => k <= t)
-    .map((k, i) => [i, dayStats(D, k)])
-    .filter(([, st]) => st.sch);
-  const W = 300,
-    H = 70,
-    x = (i) => 6 + (i * (W - 12)) / Math.max(1, days.length - 1),
-    y = (p) => H - 6 - p * (H - 12);
-  const line = pts.length
-    ? `<svg viewBox="0 0 ${W} ${H}" class="mline" preserveAspectRatio="none" aria-label="daily completion this month"><line x1="0" x2="${W}" y1="${y(D.profile.thr)}" y2="${y(D.profile.thr)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 5"/><polyline points="${pts.map(([i, st]) => x(i) + "," + y(st.pct)).join(" ")}" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
+  const lastI = days.length - 1;
+  const pts = days.map((k, i) => {
+    const st = k < t ? dayStats(D, k) : null, // finished days only: today is still open
+      v = st && st.sch ? st.pct : null;
+    return {
+      v,
+      label: i === 0 || i === 14 || i === lastI ? String(i + 1) : "",
+      tip: v === null ? "" : `${fmt(k)}: ${Math.round(v * 100)}% · ${st.done}/${st.sch}`,
+    };
+  });
+  const line = pts.some((p) => p.v !== null)
+    ? `<h4 class="ch">daily completion</h4>${lineChart(pts, { ref: D.profile.thr, refName: `pass ${Math.round(D.profile.thr * 100)}%`, name: "daily habit completion this month" })}`
     : "";
   const canBack = D.profile.since && m > mk(D.profile.since),
     canFwd = m < mk(t);
@@ -143,7 +147,9 @@ export function rHabitsTab() {
   $("#planCard").classList.toggle("hide", !on);
   $("#gridCard").classList.toggle("hide", !on);
   $("#insCard").classList.toggle("hide", !on);
+  $("#progCard").classList.toggle("hide", !on);
   if (!on) return;
+  rProgress();
   rPlanner();
   rGrid();
   rInsights();

@@ -6,6 +6,7 @@ import { STK, ACH, RAR } from "../data.js";
 import { S, syncState } from "../state.js";
 import { today, add, pk, fmt } from "../dates.js";
 import { streak, closed } from "../rules.js";
+import { dpass } from "../daily/engine.js";
 import { stkSVG } from "../svg.js";
 import { backupNudge } from "../backup.js";
 
@@ -26,15 +27,22 @@ export function rGraph() {
 
 export function rLog() {
   const ks = Object.keys(S.days).filter((k) => closed(S, k));
-  const perf = ks.filter((k) => S.days[k].perfect).length;
+  // Days won and perfect days count both loops: a closed reset day or a passed habit day.
+  const D = S.daily,
+    hdays = D.on ? [...Object.keys(D.rec), today()] : [];
+  const won = new Set([...ks, ...hdays.filter((k) => dpass(S, k))]);
+  const perfSet = new Set([
+    ...ks.filter((k) => S.days[k].perfect),
+    ...(D.on ? Object.keys(D.perf) : []),
+  ]);
   const dirs = { Want: 0, Hate: 0, Drifting: 0 };
   ks.forEach((k) => (dirs[S.days[k].close.dir] = (dirs[S.days[k].close.dir] || 0) + 1));
   const invested = Math.max(1, Math.round((pk(today()) - pk(S.created)) / 864e5) + 1);
   $("#stats").innerHTML = [
     ["streak", streak(S)],
     ["best", Math.max(S.best, streak(S))],
-    ["perfect", perf],
-    ["closed", ks.length],
+    ["perfect", perfSet.size],
+    ["days won", won.size],
     ["invested", invested + "d"],
     ["aura", S.xp],
   ]
@@ -50,8 +58,8 @@ export function rLog() {
     if (i >= 35 && k > today()) break;
     let c = "";
     if (k > today()) c = "";
-    else if (S.days[k]?.perfect) c = "p";
-    else if (closed(S, k)) c = "c";
+    else if (S.days[k]?.perfect || (D.on && D.perf[k])) c = "p";
+    else if (closed(S, k) || dpass(S, k)) c = "c";
     else if (S.frozen.includes(k)) c = "f";
     else if (k >= S.created && k < today()) c = "m";
     h += `<i class="${c} ${k === today() ? "t" : ""}">${pk(k).getDate()}</i>`;

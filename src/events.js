@@ -43,6 +43,7 @@ import { freezeMax } from "./daily/engine.js";
 import { suggest } from "./daily/suggest.js";
 import { offerHabits } from "./daily/offer.js";
 import { hk } from "./daily/clock.js";
+import { wireTips } from "./tip.js";
 import { claude_use } from "./caps.js";
 import { dailyAct, wireHold, wireEnter } from "./daily/act.js";
 
@@ -97,6 +98,7 @@ $("#ideaAdd").addEventListener("click", () => {
   render();
 });
 wireHold($("#habitCard"));
+wireTips();
 wireEnter(document.body);
 $("#expBtn").addEventListener("click", exportJSON);
 $("#expMd").addEventListener("click", exportMarkdown);

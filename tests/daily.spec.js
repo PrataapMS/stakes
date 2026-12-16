@@ -538,3 +538,86 @@ test("insights: a year heatmap, the weakest habit with a fix, per-habit stats", 
   await expect(page.locator("#sheet")).toContainText("save");
   expect(errors).toEqual([]);
 });
+
+test("progress: tiles, trend, weekday and hour charts with tooltips and numbers", async ({
+  page,
+}, info) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(clockScript(10));
+  await page.goto("/");
+  await onboard(page);
+  await page.evaluate(() => {
+    const S = JSON.parse(localStorage.getItem("stakes.v1"));
+    const day = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return d;
+    };
+    const key = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const D = S.daily;
+    D.profile.since = key(day(30));
+    D.habits.forEach((h) => (h.created = key(day(30))));
+    for (let n = 1; n <= 30; n++) {
+      const d = day(n);
+      if (d.getDay() === 0) continue; // Sundays slip
+      d.setHours(n % 2 ? 21 : 8, 10);
+      const c = (D.checks[key(d)] = {});
+      D.habits.forEach((h, i) => {
+        if (i < 2 || n % 3 === 0) c[h.id] = { s: "done", at: d.getTime() };
+      });
+    }
+    localStorage.setItem("stakes.v1", JSON.stringify(S));
+  });
+  await page.reload();
+  await expect(page.locator("#habitCard .wknote")).toContainText("this week");
+  await page.click("#habitCard .wknote");
+  const card = page.locator("#progCard");
+  await expect(card).toBeVisible();
+  await expect(card.locator(".tile")).toHaveCount(4);
+  // 30 days of history: about five weeks, plus at most one empty week before the start.
+  const bars = await card.locator(".chart").first().locator(".hit").count();
+  expect(bars).toBeGreaterThanOrEqual(5);
+  expect(bars).toBeLessThanOrEqual(7);
+  await expect(card.locator(".mrow")).toHaveCount(7);
+  await expect(card.locator(".mrow").nth(6)).toContainText("← slips");
+  await expect(card).toContainText("sun is the day that slips");
+  await expect(card).toContainText("most check-ins land");
+  // Tooltip on keyboard focus, filled as text.
+  await card
+    .locator(".chart .hit")
+    .nth(bars - 1)
+    .focus();
+  await expect(page.locator("#tip")).toBeVisible();
+  await expect(page.locator("#tip")).toContainText("week of");
+  await card.locator(".ctab summary").first().click();
+  await expect(card.locator(".ctab table").first().locator("tr")).toHaveCount(bars + 1);
+  await card.screenshot({ path: info.outputPath("progress.png") });
+  await card
+    .locator(".chart")
+    .nth(1)
+    .screenshot({ path: info.outputPath("hours.png") });
+  await page.locator("#gridCard").screenshot({ path: info.outputPath("grid.png") });
+  await page.locator("#insCard").screenshot({ path: info.outputPath("insights.png") });
+  // The heatmap scrolls sideways at full size instead of shrinking to fit.
+  const hw = await page.locator(".heatwrap").evaluate((e) => [e.scrollWidth, e.clientWidth]);
+  expect(hw[0]).toBeGreaterThan(hw[1]);
+  // …and opens on today, at the right end.
+  const r = await page.evaluate(() => {
+    const w = document.querySelector(".heatwrap").getBoundingClientRect(),
+      last = [...document.querySelectorAll(".heatwrap rect[data-tip]")]
+        .pop()
+        .getBoundingClientRect();
+    return last.right <= w.right + 1 && last.left >= w.left;
+  });
+  expect(r).toBe(true);
+  // Nothing spills past a 360 px screen.
+  const over = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(over).toBeLessThanOrEqual(360);
+  await page.click("nav.tabs [data-v=log]");
+  await expect(page.locator("#stats")).toContainText("days won");
+  await expect(page.locator("#graph")).toBeHidden(); // reset-only chart stays out of the way
+  expect(errors).toEqual([]);
+});

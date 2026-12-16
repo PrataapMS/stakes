@@ -1091,12 +1091,6 @@
       .hgrid tr.arch {
         opacity: 0.5;
       }
-      .mline {
-        width: 100%;
-        height: 70px;
-        margin-top: 8px;
-        color: var(--ink);
-      }
       .arch summary {
         cursor: pointer;
         min-height: 44px;
@@ -1116,14 +1110,215 @@
         </div>
         <button class="b-lime" data-x="hOnb">start</button>
       </section>
-      <section class="card" id="planCard"></section>
-      <section class="card" id="gridCard"></section>
       <style>
-        .heat {
+        /* Charts: one accent hue (checked for 3:1 on both card colours), grey for context. */
+        :root {
+          --ch-a: light-dark(#0f9a63, #3ddc97);
+          --ch-m: light-dark(#d5cfe2, #4a4360);
+          --ch-g: light-dark(#ece8f4, #2e2940);
+        }
+        .chart {
           width: 100%;
           height: auto;
           display: block;
-          color: var(--ink);
+          margin: 4px 0;
+          font-family: inherit;
+        }
+        .chart .cg {
+          stroke: var(--ch-g);
+          stroke-width: 1;
+        }
+        .chart .cr {
+          stroke: var(--mute);
+          stroke-width: 1.5;
+          stroke-dasharray: 6 4;
+        }
+        .chart .ct {
+          fill: var(--mute);
+          font-size: 10px;
+          font-variant-numeric: tabular-nums;
+        }
+        .chart .cv {
+          fill: var(--ink);
+          font-size: 11px;
+          font-weight: 800;
+        }
+        .wknote {
+          font-size: 13px;
+          padding: 0 12px;
+        }
+        .wkup {
+          color: var(--ch-a);
+        }
+        .wkdn {
+          color: light-dark(#c81e78, #ff4fa3);
+        }
+        .chart .ca {
+          fill: var(--ch-a);
+        }
+        .chart .cl {
+          fill: none;
+          stroke: var(--ch-a);
+          stroke-width: 2;
+          stroke-linejoin: round;
+          stroke-linecap: round;
+        }
+        .chart .cw {
+          fill: var(--ch-a);
+          fill-opacity: 0.1;
+        }
+        .chart .cdot {
+          fill: var(--ch-a);
+          stroke: var(--card);
+          stroke-width: 2;
+        }
+        .chart .cm {
+          fill: var(--ch-m);
+        }
+        .chart .hit {
+          outline: none;
+          cursor: default;
+        }
+        .chart .hit:hover path,
+        .chart .hit:focus path {
+          opacity: 0.75;
+        }
+        .chart .hit:focus-visible rect {
+          stroke: var(--blue);
+          stroke-width: 2;
+        }
+        h4.ch {
+          margin: 16px 0 2px;
+          font-size: 14px;
+        }
+        .tiles {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          margin-top: 10px;
+        }
+        .tile {
+          background: var(--soft);
+          border-radius: 14px;
+          padding: 10px 12px;
+        }
+        .tile .tv {
+          font-size: 28px;
+          font-weight: 800;
+          line-height: 1.15;
+        }
+        .tile .td {
+          font-size: 12px;
+          color: var(--mute);
+        }
+        .tile .td.up span {
+          color: var(--ch-a);
+        }
+        .tile .td.down span {
+          color: light-dark(#c81e78, #ff4fa3);
+        }
+        .tile .td.same span {
+          display: none;
+        }
+        .meters {
+          display: grid;
+          gap: 6px;
+          margin: 6px 0;
+        }
+        .mrow {
+          display: grid;
+          grid-template-columns: 34px 1fr 78px;
+          gap: 8px;
+          align-items: center;
+          font-size: 13px;
+          min-height: 24px;
+        }
+        .mrow .mt {
+          height: 10px;
+          border-radius: 99px;
+          background: var(--ch-g);
+          overflow: hidden;
+        }
+        .mrow .mt i {
+          display: block;
+          height: 100%;
+          border-radius: 99px;
+          background: var(--ch-a);
+        }
+        .mrow .mv {
+          font-variant-numeric: tabular-nums;
+        }
+        .mrow .mv b {
+          font-size: 11px;
+        }
+        .ctab {
+          margin: 4px 0 0;
+          font-size: 13px;
+        }
+        .ctab summary {
+          color: var(--mute);
+          cursor: pointer;
+          min-height: 32px;
+          display: flex;
+          align-items: center;
+        }
+        .ctab table {
+          border-collapse: collapse;
+          font-variant-numeric: tabular-nums;
+          width: 100%;
+        }
+        .ctab td,
+        .ctab th {
+          text-align: left;
+          padding: 3px 6px;
+          border-bottom: 1px solid var(--ch-g);
+        }
+        #tip {
+          position: fixed;
+          z-index: 99;
+          pointer-events: none;
+          background: var(--ink);
+          color: var(--card);
+          font-size: 13px;
+          font-weight: 600;
+          padding: 6px 10px;
+          border-radius: 10px;
+          max-width: 240px;
+        }
+      </style>
+      <section class="card hide" id="progCard"></section>
+      <section class="card" id="planCard"></section>
+      <section class="card" id="gridCard"></section>
+      <style>
+        .heatwrap {
+          /* right-to-left scrolling starts at the right end: today shows first, older weeks
+             are a swipe to the left, and no script has to wait for the tab to be visible */
+          direction: rtl;
+          overflow-x: auto;
+          margin: 4px 0;
+          scrollbar-width: thin;
+        }
+        .heatwrap .chart {
+          width: auto;
+          display: block;
+          direction: ltr;
+        }
+        .hmz {
+          fill: var(--ch-g);
+          fill-opacity: 0.45;
+        }
+        .hm0 {
+          fill: var(--ch-m);
+        }
+        .hleg {
+          display: flex;
+          align-items: center;
+          gap: 3px;
+          flex-wrap: wrap;
+          margin: 2px 0 0;
+        }
+        .hleg svg {
+          display: block;
         }
         .weak {
           margin-top: 12px;
@@ -1431,15 +1626,16 @@
         </div>
         <div class="chain" id="chain"></div>
         <p class="lbl" style="margin: 8px 0 0">
-          yellow = perfect · green = closed · blue = frozen · dashed = missed
+          yellow = perfect · green = won (habits passed or day closed) · blue = frozen · dashed =
+          missed
         </p>
       </section>
-      <section class="card">
+      <section class="card rs">
         <h3>vibe graph</h3>
         <div class="graph" id="graph"></div>
         <p class="lbl" id="graphL" style="margin: 6px 0 0"></p>
       </section>
-      <section class="card">
+      <section class="card rs">
         <h3>which arc?</h3>
         <div class="bar3" id="dirBar"></div>
         <p class="lbl" id="dirL" style="margin: 6px 0 0"></p>
@@ -2149,5 +2345,6 @@
     <div class="conf" id="conf"></div>
 
     <script type="module" src="src/main.js"></script>
+    <div id="tip" class="hide" role="tooltip"></div>
   </body>
 </html>

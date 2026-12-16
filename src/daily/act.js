@@ -188,6 +188,11 @@ export async function dailyAct(x, b) {
     }
     return true;
   }
+  if (x === "goProg") {
+    document.querySelector("nav.tabs [data-v=habits]")?.click();
+    setTimeout(() => $("#progCard")?.scrollIntoView({ block: "start" }), 50);
+    return true;
+  }
   if (x === "hOnb") {
     startOnboarding();
     return true;
