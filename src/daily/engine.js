@@ -19,6 +19,7 @@ export const D0 = () => ({
     areas: [],
     level: "bouncing",
     chrono: "normal",
+    stage: "", // optional life stage: study | work | care | free | between
     start: 4, // the hour a new habit day begins
     wake: "07:00",
     remind: "21:00",

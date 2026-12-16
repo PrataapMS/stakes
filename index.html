@@ -2188,10 +2188,48 @@
         min-height: 44px;
       }
       .hedays {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .hecap {
+        font-size: 13px;
+        padding: 6px 10px;
+        margin: 8px 0 0;
+      }
+      .heideas {
         display: flex;
-        flex-wrap: wrap;
         gap: 6px;
-        margin-top: 6px;
+        overflow-x: auto;
+        margin: 6px -4px 0;
+        padding: 2px 4px 6px;
+        scrollbar-width: none;
+      }
+      .heideas .chip {
+        min-height: 44px;
+        flex: none;
+        padding: 6px 12px;
+      }
+      .heideas .chip.on {
+        background: var(--lime);
+        color: var(--on);
+      }
+      .hewhy {
+        margin: 6px 0 0;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .herow {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .herow label {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 4px;
       }
       .hedays label {
         position: relative;
@@ -2205,7 +2243,6 @@
       .hedays span {
         display: grid;
         place-items: center;
-        min-width: 44px;
         min-height: 44px;
         border: 2px solid var(--line);
         border-radius: 12px;
@@ -2330,8 +2367,54 @@
         background: var(--soft);
         border: 2px solid var(--line);
         border-radius: 14px;
-        padding: 10px 12px;
-        margin-bottom: 8px;
+        padding: 8px 12px;
+        margin: 0 0 10px;
+        font-size: 14px;
+      }
+      .obstage {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 6px 0 14px;
+      }
+      .obstage .chip {
+        min-height: 44px;
+        padding: 6px 12px;
+      }
+      .obstage .chip.on {
+        background: var(--lime);
+        color: var(--on);
+      }
+      .obrev.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .obt {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        text-align: left;
+        min-height: 52px;
+        padding: 6px 8px;
+        font-size: 13px;
+        line-height: 1.2;
+        border-style: dashed;
+        color: var(--mute);
+        box-shadow: none;
+      }
+      .obt > span:first-child {
+        flex: none;
+      }
+      .obt.on {
+        border-style: solid;
+        background: var(--mint);
+        color: var(--on);
+      }
+      .obt small {
+        display: block;
+        font-weight: 500;
+        font-size: 11px;
+        opacity: 0.8;
       }
       .breath {
         width: 150px;

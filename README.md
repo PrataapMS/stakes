@@ -51,9 +51,15 @@ The part you open every day. A full check-in takes under ten seconds.
 
 **Three taps to a starter set.** What are you levelling up (body, mind, money & career,
 discipline, peace: pick two)? Where are you at (fresh start, bouncing back, already locked in)?
-When does your day start? You get 3–6 starter habits sized to your answers, a pass threshold,
-hearts, a day boundary (1 a.m. still counts as last night) and your first monthly boss. Switch
-off anything that isn't you; edit everything later.
+Optionally, what fills most of your days (studying, working, caring for others, retired, in
+between), so a student isn't asked to log their spending? When does your day start? You get 3–6
+starter habits sized to your answers, plus a few more ideas to swap in, a pass threshold, hearts,
+a day boundary (1 a.m. still counts as last night) and your first monthly boss. Edit everything
+later.
+
+**A habit library, not a blank form.** About 40 well-known habits (move, daylight, read, deep
+work, save, plan tomorrow, outside, call someone…), each with a sensible target and a one-line
+reason. A new habit starts with a row of ideas you don't have yet: one tap fills it in.
 
 **Today.** Tap a habit and it's done. Hold it (or tap ⋯) to skip without penalty, log a value
 against its target, add a note, or mark a quit habit as slipped (logged honestly, never shamed).
@@ -208,7 +214,7 @@ stakes/
 ├── sw.js                   # cache-first app shell, refreshed in the background
 ├── tools/                  # syntax check; stage.mjs copies the shipped files into dist/
 └── tests/
-    ├── unit/               # node --test: rules, the habit engine, packs (all 135 answers), bounties
+    ├── unit/               # node --test: rules, the habit engine, packs (all 810 answers), bounties
     ├── daily.spec.js       # onboarding → perfect day, settling missed days, grid, tasks, boss, bounties
     ├── backup.spec.js      # save dialog vs download, import round trip
     ├── smoke.spec.js       # perfect reset day → chest; missed day → freeze
@@ -254,7 +260,7 @@ They must pass before any commit, and CI runs them on every push and pull reques
 The rules are pure (state and the day in, answer out, no DOM, no clock), so they run under
 `node --test`: the level curve, the shared streak with freezes and neutral days, `settle()` over 1,
 3 and 40 missed days and run twice, freeze before heart, comeback mode, the combo, coins against
-the ledger, a full simulated boss month, all 135 onboarding answers, seeded bounties, and the loot
+the ledger, a full simulated boss month, all 810 onboarding answers, seeded bounties, and the loot
 table over 20 000 rolls.
 
 The browser tests freeze the clock and copy `localStorage` between contexts to play the next day,

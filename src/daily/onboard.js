@@ -1,5 +1,5 @@
-// Three taps to a starter set: areas, level, chronotype, a reveal with a toggle
-// per habit, then the pet's name. Everything it makes can be edited afterwards.
+// Three taps to a starter set: areas, level (with an optional life stage on the same screen),
+// chronotype, a reveal to pick and choose from, then the pet's name. All of it is editable later.
 
 import { $, esc } from "../util.js";
 import { S, save } from "../state.js";
@@ -7,7 +7,7 @@ import { hday } from "../dates.js";
 import { lvlOf } from "../rules.js";
 import { petSVG } from "../svg.js";
 import { open, close, confetti, sfx, toast } from "../juice.js";
-import { AREAS, generate } from "./packs.js";
+import { AREAS, STAGES, generate } from "./packs.js";
 import { T } from "./tune.js";
 import { D0, bossFor } from "./engine.js";
 
@@ -15,7 +15,15 @@ let ob = null;
 const locked = () => !S.setup.done && !S.daily.on;
 
 export function startOnboarding() {
-  ob = { step: 0, areas: [], level: null, chrono: null, gen: null, off: new Set() };
+  ob = {
+    step: 0,
+    areas: [],
+    stage: "",
+    level: null,
+    chrono: null,
+    gen: null,
+    on: new Set(),
+  };
   draw();
 }
 
@@ -24,6 +32,8 @@ const LEVELS = [
   ["bouncing", "bouncing back", "I've done this before and fell off."],
   ["locked", "already locked in", "I just want it tracked and gamified."],
 ];
+/** The most habits the reveal lets you start with: more than this and day one is a chore. */
+const MAXPICK = 8;
 const CHRONOS = [
   ["early", "early", "up before 6"],
   ["normal", "normal", "up between 6 and 8"],
@@ -45,7 +55,10 @@ function draw() {
       "",
     )}</div><button class="b-lime" style="width:100%;margin-top:14px" data-x="obNext" ${ob.areas.length ? "" : "disabled"}>next</button>`;
   if (ob.step === 2)
-    h = `${dots}<h2>be honest, where are you at?</h2><div class="obgrid one">${LEVELS.map(
+    h = `${dots}<p class="lbl">most days you're… (optional, shapes your picks)</p><div class="obstage">${STAGES.map(
+      ([k, nm]) =>
+        `<button class="chip ${ob.stage === k ? "on" : ""}" data-x="obStage" data-s="${k}" aria-pressed="${ob.stage === k}">${nm}</button>`,
+    ).join("")}</div><h2>be honest, where are you at?</h2><div class="obgrid one">${LEVELS.map(
       ([k, nm, d]) =>
         `<button class="obopt" data-x="obLevel" data-l="${k}"><b>${nm}</b><small>${d}</small></button>`,
     ).join("")}</div>`;
@@ -56,17 +69,18 @@ function draw() {
     ).join("")}</div>`;
   if (ob.step === 4) {
     const g = ob.gen,
-      tmp = Object.assign(D0(), { habits: g.habits.filter((_, i) => !ob.off.has(i)) });
+      all = [...g.habits, ...g.extras],
+      tmp = Object.assign(D0(), { habits: all.filter((_, i) => ob.on.has(i)) });
     tmp.profile = { ...tmp.profile, ...g.profile };
     const b = bossFor(tmp, g.profile.since);
-    h = `${dots}<h2>your starter build</h2><p class="lbl">switch off anything that isn't you. you can edit all of it later.</p><div class="obrev">${g.habits
+    h = `${dots}<h2>your starter build</h2><p class="lbl">${g.habits.length} picked for you, ${g.extras.length} more ideas. tap to swap. all editable later.</p><div class="obrev two">${all
       .map(
         (x, i) =>
-          `<button class="obh ${ob.off.has(i) ? "" : "on"}" data-x="obToggle" data-i="${i}" aria-pressed="${!ob.off.has(i)}"><span aria-hidden="true">${esc(x.icon)}</span><span class="sp">${esc(x.name)}${x.kind === "quit" ? "<small>quit habit · private by default</small>" : ""}</span><span class="sw" aria-hidden="true"></span></button>`,
+          `<button class="obt ${ob.on.has(i) ? "on" : ""}" data-x="obToggle" data-i="${i}" aria-pressed="${ob.on.has(i)}"><span aria-hidden="true">${esc(x.icon)}</span><span>${esc(x.name)}${x.kind === "quit" ? "<small>quit · private</small>" : ""}</span></button>`,
       )
       .join(
         "",
-      )}</div><div class="obgoal"><b>30-day goal:</b> land ${b.max} check-ins this month.<br><b>first boss:</b> ${esc(b.name)}, ${b.max} HP. every check-in is a hit.</div><p class="lbl">a day passes at ${Math.round(g.profile.thr * 100)}% of its habits. ${g.hearts} hearts. day resets at ${g.profile.start}:00.</p><button class="b-lime" style="width:100%;margin-top:10px" data-x="obNext">looks right</button>`;
+      )}</div><p class="obgoal"><b>boss:</b> ${esc(b.name)}, ${b.max} HP · a day passes at ${Math.round(g.profile.thr * 100)}% · ${g.hearts} ♥</p><button class="b-lime" style="width:100%" data-x="obNext">start with ${ob.on.size}</button>`;
   }
   if (ob.step === 5)
     h = `${dots}<div style="width:120px;margin:0 auto">${petSVG("thriving", lvlOf(S.xp).l)}</div><h2 style="text-align:center">name your pet</h2><p class="lbl" style="text-align:center">it lives on your progress. optional.</p><input id="ob_name" value="${esc(S.pet.name)}" maxlength="20"><button class="b-lime" style="width:100%;margin-top:12px" data-x="obDone">start day 1</button>`;
@@ -93,6 +107,7 @@ export function obAct(x, b) {
     else toast("two max. focus is the cheat code.", true);
   }
   if (x === "obNext") ob.step = ob.step === 4 ? 5 : ob.step + 1;
+  if (x === "obStage") ob.stage = ob.stage === b.dataset.s ? "" : b.dataset.s;
   if (x === "obLevel") {
     ob.level = b.dataset.l;
     ob.step = 3;
@@ -100,7 +115,11 @@ export function obAct(x, b) {
   if (x === "obChrono") {
     ob.chrono = b.dataset.c;
     const since = hday(T.chrono[ob.chrono].start);
-    ob.gen = generate({ areas: ob.areas, level: ob.level, chrono: ob.chrono }, since);
+    ob.gen = generate(
+      { areas: ob.areas, level: ob.level, chrono: ob.chrono, stage: ob.stage },
+      since,
+    );
+    ob.on = new Set(ob.gen.habits.map((_, i) => i));
     ob.step = "build";
     draw();
     const wait = matchMedia("(prefers-reduced-motion:reduce)").matches ? 300 : 2000;
@@ -113,8 +132,10 @@ export function obAct(x, b) {
   }
   if (x === "obToggle") {
     const i = +b.dataset.i;
-    if (ob.off.has(i)) ob.off.delete(i);
-    else if (ob.off.size < ob.gen.habits.length - 1) ob.off.add(i);
+    if (!ob.on.has(i)) {
+      if (ob.on.size < MAXPICK) ob.on.add(i);
+      else toast(`${MAXPICK} is plenty for day one. add more later.`, true);
+    } else if (ob.on.size > 1) ob.on.delete(i);
     else toast("keep at least one", true);
   }
   if (x === "obDone") {
@@ -135,8 +156,8 @@ function finish(name) {
   D.profile.since = since;
   D.habits = [
     ...D.habits,
-    ...g.habits
-      .filter((_, i) => !ob.off.has(i))
+    ...[...g.habits, ...g.extras]
+      .filter((_, i) => ob.on.has(i))
       .filter((h) => !D.habits.some((o) => o.id === h.id))
       .map((h, i) => ({ ...h, created: since, order: D.habits.length + i })),
   ];
