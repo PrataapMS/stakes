@@ -63,7 +63,7 @@ jobs:
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "::warning::No base commit to compare against, skipping"; exit 0
           fi
-          changed=$(git diff --name-only "$BASE" HEAD -- index.html manifest.webmanifest 'icon*' src sw.js)
+          changed=$(git diff --name-only "$BASE" HEAD -- index.html manifest.webmanifest 'icon*' src fonts sw.js)
           [ -z "$changed" ] && { echo "No shipped files changed"; exit 0; }
           if git diff "$BASE" HEAD -- sw.js | grep -qE '^[-+]const C = '; then
             echo "Cache name changed"; exit 0

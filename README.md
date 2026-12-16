@@ -338,3 +338,6 @@ Phases from the v2 plan, each an issue on the [board](https://github.com/users/P
 ## Licence
 
 [MIT](LICENSE). Take it, change it, make your own.
+
+The typefaces bundled in `fonts/` keep their own licence, the SIL Open Font License 1.1:
+[Unbounded](fonts/OFL-Unbounded.txt) and [DM Sans](fonts/OFL-DMSans.txt).

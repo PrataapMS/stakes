@@ -144,13 +144,16 @@ await shot(8); // shop
 // Feature graphic: 1024 × 500, the brand stickers and one line.
 const fg = await browser.newPage({ viewport: { width: 1024, height: 500 } });
 await fg.goto(BASE + "privacy.html"); // any same-origin HTML page, so the icon loads
-await fg.setContent(`<html><head><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&family=DM+Sans:wght@700&display=swap" rel="stylesheet"></head>
+await fg.setContent(`<html><head><style>
+@font-face{font-family:Unbounded;font-weight:500 900;src:url(${BASE}fonts/unbounded.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400 700;src:url(${BASE}fonts/dm-sans.woff2) format("woff2")}
+</style></head>
 <body style="margin:0;width:1024px;height:500px;background:#c6ff3d;display:flex;align-items:center;gap:48px;padding:0 64px;box-sizing:border-box;font-family:'DM Sans',sans-serif;color:#141217">
 <img src="${BASE}icon.svg" width="260" height="260" style="border:6px solid #141217;border-radius:56px;background:#fff">
 <div><div style="font:900 96px Unbounded,sans-serif;letter-spacing:-2px">stakes</div>
 <div style="font-size:40px;font-weight:700;line-height:1.2;margin-top:12px">habits as a game.<br>streaks, a pet, a boss.</div>
 <div style="font-size:26px;margin-top:18px">no account · no ads · works offline</div></div></body></html>`);
-await fg.waitForTimeout(1200);
+await fg.evaluate(() => document.fonts.ready);
 await fg.screenshot({ path: `${OUT}/featureGraphic.png` });
 console.log("featureGraphic.png");
 copyFileSync("icon-512.png", `${OUT}/icon.png`);

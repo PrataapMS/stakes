@@ -1,7 +1,7 @@
 // Cache-first app shell, refreshed in the background.
 // Invariant 8: bump C whenever a shipped file changes, or installed phones keep
 // serving the old shell until their next background refresh.
-const C = "stakes-v28";
+const C = "stakes-v29";
 const A = [
   "./",
   "index.html",
@@ -11,6 +11,8 @@ const A = [
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",
+  "fonts/unbounded.woff2",
+  "fonts/dm-sans.woff2",
   "src/main.js",
   "src/events.js",
   "src/state.js",
