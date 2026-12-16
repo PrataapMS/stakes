@@ -45,7 +45,7 @@ await page.click("[data-x=obArea][data-a=mind]");
 await page.click("[data-x=obNext]");
 await page.click("[data-x=obLevel][data-l=bouncing]");
 await page.click("[data-x=obChrono][data-c=normal]");
-await page.waitForSelector("#sheet .obh");
+await page.waitForSelector("#sheet .obt");
 await page.click("[data-x=obNext]");
 await page.fill("#ob_name", "Pip");
 await page.click("[data-x=obDone]");
@@ -113,7 +113,12 @@ const shot = async (n) => {
   console.log(`phoneScreenshots/${n}.png`);
 };
 const tab = (v) => page.click(`nav.tabs [data-v=${v}]`);
-const top = (sel) => page.locator(sel).evaluate((e) => e.scrollIntoView({ block: "start" }));
+// Scroll a card to the top, clear of the sticky HUD.
+const top = (sel) =>
+  page.locator(sel).evaluate((e) => {
+    const hud = document.querySelector(".hud").offsetHeight;
+    scrollTo(0, e.getBoundingClientRect().top + scrollY - hud - 12);
+  });
 
 await page.evaluate(() => scrollTo(0, 0));
 await shot(1); // Today: pet, habits

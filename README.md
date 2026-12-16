@@ -21,6 +21,21 @@ want, and spend thirty days proving which version of you is real.
 [daily habits](#daily-habits) · [the reset](#the-reset) · [how it is built](#how-it-is-built) ·
 [contribute](#contribute) · [roadmap](https://github.com/users/PrataapMS/projects/5)
 
+<br>
+
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="24%" alt="Today: the pet and today's habits, two ticked" /></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="24%" alt="The monthly boss, one-off tasks and bounties" /></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="24%" alt="Your progress: this week, streak and weekly completion" /></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="24%" alt="The monthly habit grid with the daily completion line" /></a>
+
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="24%" alt="Completion by weekday and the hours you check in" /></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="24%" alt="Year heatmap and per-habit insights" /></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="24%" alt="Wrapped: the week as story cards" /></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="24%" alt="The shop: freezes, refills and themes" /></a>
+
+<sub>today · boss, tasks & bounties · progress · monthly grid · weekdays & hours · insights ·
+wrapped · shop. Real app on a phone, six weeks in. Regenerate with <code>npm run shots</code>.</sub>
+
 </div>
 
 ---
